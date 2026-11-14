@@ -1,0 +1,44 @@
+<mujoco model="panda scene">
+  <include file="panda.xml"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <geom
+        name="table"
+        type="box"
+        pos="0.45 0 0.15"
+        size="0.25 0.25 0.15"
+        rgba="0.36 0.18 0.08 1"/>
+
+    <body name="small_black_block" pos="0.35 -0.12 0.325" quat="0.9659258 0 0 0.2588190">
+      <freejoint name="small_black_block_free_joint"/>
+      <geom name="small_black_block" type="box" size="0.025 0.025 0.025" rgba="0.03 0.03 0.03 1"/>
+    </body>
+
+    <body name="large_black_block" pos="0.55 0.10 0.34" quat="0.9762960 0 0 -0.2164396">
+      <freejoint name="large_black_block_free_joint"/>
+      <geom name="large_black_block" type="box" size="0.04 0.04 0.04" rgba="0.03 0.03 0.03 1"/>
+    </body>
+  </worldbody>
+
+  <keyframe>
+    <key name="scene_home"
+      qpos="0 0 0 -1.57079 0 1.57079 -0.7853 0.04 0.04 0.35 -0.12 0.325 0.9659258 0 0 0.2588190 0.55 0.10 0.34 0.9762960 0 0 -0.2164396"
+      ctrl="0 0 0 0 0 0 0 0.04 0"/>
+  </keyframe>
+</mujoco>

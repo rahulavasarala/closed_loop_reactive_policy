@@ -1,0 +1,2991 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/uname"
+      - "/Users/rahulavasarala/.juliaup/bin/uname"
+      - "/opt/homebrew/bin/uname"
+      - "/opt/homebrew/sbin/uname"
+      - "/usr/local/bin/uname"
+      - "/System/Cryptexes/App/usr/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:218 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Darwin - 24.5.0 - arm64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Program used to build from build.ninja files."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ninja-build"
+      - "ninja"
+      - "samu"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/ninja-build"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/ninja"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompiler.cmake:73 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:69 (_cmake_find_compiler)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER"
+    description: "CXX compiler"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "c++"
+      - "g++"
+      - "cl"
+      - "bcc"
+      - "icpx"
+      - "icx"
+      - "clang++"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/c++"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:501 (find_file)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:538 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/"
+    found: "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /opt/miniconda3/envs/cl-rdp/bin/c++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is Clang, found in:
+        /Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/4.4.5/CompilerIdCXX/a.out
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:323 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Detecting CXX compiler apple sysroot: "/opt/miniconda3/envs/cl-rdp/bin/c++" "-E" "apple-sdk.cpp"
+        # 1 "apple-sdk.cpp"
+        # 1 "<built-in>" 1
+        # 1 "<built-in>" 3
+        # 539 "<built-in>" 3
+        # 1 "<command line>" 1
+        # 1 "<built-in>" 2
+        # 1 "apple-sdk.cpp" 2
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 1 3 4
+        # 86 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityVersions.h" 1 3 4
+        # 87 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 2 3 4
+        # 206 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 1 3 4
+        # 177 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 1 3 4
+        # 176 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternalLegacy.h" 1 3 4
+        # 177 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 2 3 4
+        # 178 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 2 3 4
+        # 207 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 2 3 4
+        # 2 "apple-sdk.cpp" 2
+        
+        
+      Found apple sysroot: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_AR"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ar"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/ar"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_RANLIB"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ranlib"
+      - "ranlib"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_STRIP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "strip"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/strip"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_LINKER"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ld"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/ld"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-nm"
+      - "nm"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-nm"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-objdump"
+      - "objdump"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-objdump"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJCOPY"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-objcopy"
+      - "objcopy"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-objcopy"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-readelf"
+      - "readelf"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-readelf"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-dlltool"
+      - "dlltool"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-dlltool"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-addr2line"
+      - "addr2line"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-addr2line"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "tapi"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/tapi"
+      - "/Users/rahulavasarala/.juliaup/bin/tapi"
+      - "/opt/homebrew/bin/tapi"
+      - "/opt/homebrew/sbin/tapi"
+      - "/usr/local/bin/tapi"
+      - "/System/Cryptexes/App/usr/bin/tapi"
+      - "/usr/bin/tapi"
+      - "/bin/tapi"
+      - "/usr/sbin/tapi"
+      - "/sbin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/tapi"
+      - "/usr/local/go/bin/tapi"
+      - "/opt/miniconda3/condabin/tapi"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/tapi"
+      - "/Users/rahulavasarala/.local/bin/tapi"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:26 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "LLVM archiver"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ar-21.1"
+      - "llvm-ar-21"
+      - "llvm-ar21"
+      - "llvm-ar"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/llvm-ar-21.1"
+      - "/Users/rahulavasarala/.juliaup/bin/llvm-ar-21.1"
+      - "/opt/homebrew/bin/llvm-ar-21.1"
+      - "/opt/homebrew/sbin/llvm-ar-21.1"
+      - "/usr/local/bin/llvm-ar-21.1"
+      - "/System/Cryptexes/App/usr/bin/llvm-ar-21.1"
+      - "/usr/bin/llvm-ar-21.1"
+      - "/bin/llvm-ar-21.1"
+      - "/usr/sbin/llvm-ar-21.1"
+      - "/sbin/llvm-ar-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/llvm-ar-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/llvm-ar-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/llvm-ar-21.1"
+      - "/usr/local/go/bin/llvm-ar-21.1"
+      - "/opt/miniconda3/condabin/llvm-ar-21.1"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/llvm-ar-21.1"
+      - "/Users/rahulavasarala/.local/bin/llvm-ar-21.1"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-ar-21"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:38 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "Generate index for LLVM archive"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ranlib-21.1"
+      - "llvm-ranlib-21"
+      - "llvm-ranlib21"
+      - "llvm-ranlib"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/llvm-ranlib-21.1"
+      - "/Users/rahulavasarala/.juliaup/bin/llvm-ranlib-21.1"
+      - "/opt/homebrew/bin/llvm-ranlib-21.1"
+      - "/opt/homebrew/sbin/llvm-ranlib-21.1"
+      - "/usr/local/bin/llvm-ranlib-21.1"
+      - "/System/Cryptexes/App/usr/bin/llvm-ranlib-21.1"
+      - "/usr/bin/llvm-ranlib-21.1"
+      - "/bin/llvm-ranlib-21.1"
+      - "/usr/sbin/llvm-ranlib-21.1"
+      - "/sbin/llvm-ranlib-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/llvm-ranlib-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/llvm-ranlib-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/llvm-ranlib-21.1"
+      - "/usr/local/go/bin/llvm-ranlib-21.1"
+      - "/opt/miniconda3/condabin/llvm-ranlib-21.1"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/llvm-ranlib-21.1"
+      - "/Users/rahulavasarala/.local/bin/llvm-ranlib-21.1"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/llvm-ranlib-21"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:50 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS"
+    description: "`clang-scan-deps` dependency scanner"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "clang-scan-deps-21.1"
+      - "clang-scan-deps-21"
+      - "clang-scan-deps21"
+      - "clang-scan-deps"
+      - "clang-scan-deps-21.1"
+      - "clang-scan-deps-21"
+      - "clang-scan-deps21"
+      - "clang-scan-deps"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/clang-scan-deps-21.1"
+      - "/Users/rahulavasarala/.juliaup/bin/clang-scan-deps-21.1"
+      - "/opt/homebrew/bin/clang-scan-deps-21.1"
+      - "/opt/homebrew/sbin/clang-scan-deps-21.1"
+      - "/usr/local/bin/clang-scan-deps-21.1"
+      - "/System/Cryptexes/App/usr/bin/clang-scan-deps-21.1"
+      - "/usr/bin/clang-scan-deps-21.1"
+      - "/bin/clang-scan-deps-21.1"
+      - "/usr/sbin/clang-scan-deps-21.1"
+      - "/sbin/clang-scan-deps-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/clang-scan-deps-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/clang-scan-deps-21.1"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/clang-scan-deps-21.1"
+      - "/usr/local/go/bin/clang-scan-deps-21.1"
+      - "/opt/miniconda3/condabin/clang-scan-deps-21.1"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/clang-scan-deps-21.1"
+      - "/Users/rahulavasarala/.local/bin/clang-scan-deps-21.1"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/clang-scan-deps-21"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Platform/Darwin.cmake:66 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeSystemSpecificInformation.cmake:32 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_INSTALL_NAME_TOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "install_name_tool"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/install_name_tool"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ"
+      binary: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/opt/miniconda3/envs/cl-rdp/bin/clang-scan-deps-21"
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: ""
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: '/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ'
+        
+        Run Build Command(s): /opt/miniconda3/envs/cl-rdp/bin/ninja -v cmTC_61acb
+        [1/2] /opt/miniconda3/envs/cl-rdp/bin/c++   -arch arm64   -v -Wl,-v -MD -MT CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -c /opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp
+        clang version 21.1.8
+        Target: arm64-apple-darwin24.5.0
+        Thread model: posix
+        InstalledDir: /opt/miniconda3/envs/cl-rdp/bin
+        Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg
+        c++: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
+         (in-process)
+         "/opt/miniconda3/envs/cl-rdp/bin/clang-21" -cc1 -triple arm64-apple-macosx14.4.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=non-leaf -ffp-contract=on -fno-rounding-math -funwind-tables=1 -target-sdk-version=14.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fbuiltin-headers-in-system-modules -fdefine-target-os-macros -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.4a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ -target-linker-version 956.6 -v -fcoverage-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ -resource-dir /opt/miniconda3/envs/cl-rdp/lib/clang/21 -dependency-file CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isystem /opt/miniconda3/envs/cl-rdp/bin/../include -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -internal-isystem /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp
+        clang -cc1 version 21.1.8 based upon LLVM 21.1.8 default target arm64-apple-darwin24.5.0
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks"
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/miniconda3/envs/cl-rdp/bin/../include
+         /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1
+         /opt/miniconda3/envs/cl-rdp/lib/clang/21/include
+         /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include
+         /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)
+        End of search list.
+        [2/2] : && /opt/miniconda3/envs/cl-rdp/bin/c++ -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names  -v -Wl,-v CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_61acb   && :
+        clang version 21.1.8
+        Target: arm64-apple-darwin24.5.0
+        Thread model: posix
+        InstalledDir: /opt/miniconda3/envs/cl-rdp/bin
+        Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg
+         "/opt/miniconda3/envs/cl-rdp/bin/ld" -demangle -lto_library /opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib -dynamic -arch arm64 -platform_version macos 14.4.0 14.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_61acb -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -L /opt/miniconda3/envs/cl-rdp/bin/../lib -rpath /opt/miniconda3/envs/cl-rdp/bin/../lib -lc++ -lSystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a
+        @(#)PROGRAM:ld  PROJECT:ld64-956.6
+        BUILD 09:52:14 Oct 29 2026
+        configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em riscv32 (tvOS)
+        Library search paths:
+        	/opt/miniconda3/envs/cl-rdp/lib
+        	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib
+        Framework search paths:
+        	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:160 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Effective list of requested architectures (possibly empty)  : ""
+      Effective list of architectures found in the ABI info binary: "arm64"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/miniconda3/envs/cl-rdp/bin/../include]
+          add: [/opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1]
+          add: [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+          add: [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        end of search list found
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/bin/../include] ==> [/opt/miniconda3/envs/cl-rdp/include]
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1] ==> [/opt/miniconda3/envs/cl-rdp/include/c++/v1]
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include] ==> [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+        collapse include dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        implicit include dirs: [/opt/miniconda3/envs/cl-rdp/include;/opt/miniconda3/envs/cl-rdp/include/c++/v1;/opt/miniconda3/envs/cl-rdp/lib/clang/21/include;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: '/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ']
+        ignore line: []
+        ignore line: [Run Build Command(s): /opt/miniconda3/envs/cl-rdp/bin/ninja -v cmTC_61acb]
+        ignore line: [[1/2] /opt/miniconda3/envs/cl-rdp/bin/c++   -arch arm64   -v -Wl -v -MD -MT CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -c /opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [clang version 21.1.8]
+        ignore line: [Target: arm64-apple-darwin24.5.0]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /opt/miniconda3/envs/cl-rdp/bin]
+        ignore line: [Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg]
+        ignore line: [c++: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
+        ignore line: [ (in-process)]
+        ignore line: [ "/opt/miniconda3/envs/cl-rdp/bin/clang-21" -cc1 -triple arm64-apple-macosx14.4.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=non-leaf -ffp-contract=on -fno-rounding-math -funwind-tables=1 -target-sdk-version=14.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fbuiltin-headers-in-system-modules -fdefine-target-os-macros -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.4a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ -target-linker-version 956.6 -v -fcoverage-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-UYOvXJ -resource-dir /opt/miniconda3/envs/cl-rdp/lib/clang/21 -dependency-file CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isystem /opt/miniconda3/envs/cl-rdp/bin/../include -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -internal-isystem /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [clang -cc1 version 21.1.8 based upon LLVM 21.1.8 default target arm64-apple-darwin24.5.0]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks"]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/bin/../include]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)]
+        ignore line: [End of search list.]
+        ignore line: [[2/2] : && /opt/miniconda3/envs/cl-rdp/bin/c++ -arch arm64 -Wl -search_paths_first -Wl -headerpad_max_install_names  -v -Wl -v CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_61acb   && :]
+        ignore line: [clang version 21.1.8]
+        ignore line: [Target: arm64-apple-darwin24.5.0]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /opt/miniconda3/envs/cl-rdp/bin]
+        ignore line: [Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg]
+        link line: [ "/opt/miniconda3/envs/cl-rdp/bin/ld" -demangle -lto_library /opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib -dynamic -arch arm64 -platform_version macos 14.4.0 14.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_61acb -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -L /opt/miniconda3/envs/cl-rdp/bin/../lib -rpath /opt/miniconda3/envs/cl-rdp/bin/../lib -lc++ -lSystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a] ==> linker [/opt/miniconda3/envs/cl-rdp/bin/ld]
+        link line: [ "/opt/miniconda3/envs/cl-rdp/bin/ld" -demangle -lto_library /opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib -dynamic -arch arm64 -platform_version macos 14.4.0 14.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_61acb -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o -L /opt/miniconda3/envs/cl-rdp/bin/../lib -rpath /opt/miniconda3/envs/cl-rdp/bin/../lib -lc++ -lSystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+          arg [/opt/miniconda3/envs/cl-rdp/bin/ld] ==> ignore
+          arg [-demangle] ==> ignore
+          arg [-lto_library] ==> ignore, skip following value
+          arg [/opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib] ==> skip value of -lto_library
+          arg [-dynamic] ==> ignore
+          arg [-arch] ==> ignore
+          arg [arm64] ==> ignore
+          arg [-platform_version] ==> ignore
+          arg [macos] ==> ignore
+          arg [14.4.0] ==> ignore
+          arg [14.4] ==> ignore
+          arg [-syslibroot] ==> ignore
+          arg [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk] ==> ignore
+          arg [-mllvm] ==> ignore
+          arg [-enable-linkonceodr-outlining] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_61acb] ==> ignore
+          arg [-search_paths_first] ==> ignore
+          arg [-headerpad_max_install_names] ==> ignore
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_61acb.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-L/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> dir [/opt/miniconda3/envs/cl-rdp/bin/../lib]
+          arg [-rpath] ==> ignore
+          arg [/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> ignore
+          arg [-lc++] ==> lib [c++]
+          arg [-lSystem] ==> lib [System]
+          arg [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a] ==> lib [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+        linker tool for 'CXX': /opt/miniconda3/envs/cl-rdp/bin/ld 
+        Library search paths: [;/opt/miniconda3/envs/cl-rdp/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        Framework search paths: [;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/]
+        remove lib [System]
+        remove lib [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+        collapse library dir [/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> [/opt/miniconda3/envs/cl-rdp/lib]
+        collapse library dir [/opt/miniconda3/envs/cl-rdp/lib] ==> [/opt/miniconda3/envs/cl-rdp/lib]
+        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        collapse framework dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks]
+        implicit libs: [c++]
+        implicit objs: []
+        implicit dirs: [/opt/miniconda3/envs/cl-rdp/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        implicit fwks: [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "/opt/miniconda3/envs/cl-rdp/bin/ld" "-v"
+      @(#)PROGRAM:ld  PROJECT:ld64-956.6
+      BUILD 09:52:14 Oct 29 2026
+      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em riscv32 (tvOS)
+      LTO support using: LLVM version 21.1.8 (static support for 30, runtime is 30)
+      TAPI support using: conda-forge TAPI version 1600.0.11 (https://github.com/tpoechtrager/apple-libtapi/commit/593d29141bf176d24021208c75af54a2ef23c38b)
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "CMakeLists.txt:10 (find_package)"
+    name: "Eigen3"
+    configs:
+      -
+        filename: "Eigen3.cps"
+        kind: "cps"
+      -
+        filename: "eigen3.cps"
+        kind: "cps"
+      -
+        filename: "Eigen3Config.cmake"
+        kind: "cmake"
+      -
+        filename: "eigen3-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "required_explicit"
+      quiet: false
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "Eigen3"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib64/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib64/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/share/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/share/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib64/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib64/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/share/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/share/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/share/eigen3/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/share/eigen3/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+    found:
+      path: "/opt/miniconda3/envs/cl-rdp/share/eigen3/cmake/Eigen3Config.cmake"
+      mode: "config"
+      version: "3.4.0"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/Internal/CheckSourceCompiles.cmake:81 (try_compile)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CheckCXXSourceCompiles.cmake:103 (cmake_check_source_compiles)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindThreads.cmake:162 (check_cxx_source_compiles)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindThreads.cmake:226 (_threads_check_libc)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/opt/miniconda3/envs/cl-rdp/lib/cmake/glfw3/glfw3Config.cmake:2 (find_dependency)"
+      - "CMakeLists.txt:11 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-AQXRmI"
+      binary: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-AQXRmI"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/opt/miniconda3/envs/cl-rdp/bin/clang-scan-deps-21"
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: ""
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-AQXRmI'
+        
+        Run Build Command(s): /opt/miniconda3/envs/cl-rdp/bin/ninja -v cmTC_16c69
+        [1/2] /opt/miniconda3/envs/cl-rdp/bin/c++ -DCMAKE_HAVE_LIBC_PTHREAD  -std=c++17 -arch arm64 -MD -MT CMakeFiles/cmTC_16c69.dir/src.cxx.o -MF CMakeFiles/cmTC_16c69.dir/src.cxx.o.d -o CMakeFiles/cmTC_16c69.dir/src.cxx.o -c /Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-AQXRmI/src.cxx
+        [2/2] : && /opt/miniconda3/envs/cl-rdp/bin/c++ -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/cmTC_16c69.dir/src.cxx.o -o cmTC_16c69   && :
+        
+      exitCode: 0
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "CMakeLists.txt:11 (find_package)"
+    name: "glfw3"
+    configs:
+      -
+        filename: "glfw3.cps"
+        kind: "cps"
+      -
+        filename: "glfw3Config.cmake"
+        kind: "cmake"
+      -
+        filename: "glfw3-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "required_explicit"
+      quiet: false
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "glfw3"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib64/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/pkgRedirects/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib64/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/miniconda3/envs/cl-rdp/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+    found:
+      path: "/opt/miniconda3/envs/cl-rdp/lib/cmake/glfw3/glfw3Config.cmake"
+      mode: "config"
+      version: "3.5.1"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPkgConfig.cmake:517 (find_program)"
+      - "CMakeLists.txt:13 (find_package)"
+    mode: "program"
+    variable: "PKG_CONFIG_EXECUTABLE"
+    description: "pkg-config executable"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "pkg-config"
+      - "pkgconf"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/bin/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/sbin/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/opt/homebrew/"
+      - "/usr/local/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/"
+      - "/usr/bin/"
+      - "/usr/sbin/"
+      - "/usr/"
+      - "/bin/"
+      - "/sbin/"
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/opt/miniconda3/envs/cl-rdp/sbin/"
+      - "/opt/miniconda3/envs/cl-rdp/"
+      - "/usr/X11R6/bin/"
+      - "/usr/X11R6/sbin/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/bin/"
+      - "/usr/pkg/sbin/"
+      - "/usr/pkg/"
+      - "/opt/bin/"
+      - "/opt/sbin/"
+      - "/opt/"
+      - "/sw/bin/"
+      - "/sw/sbin/"
+      - "/sw/"
+      - "/opt/local/bin/"
+      - "/opt/local/sbin/"
+      - "/opt/local/"
+      - "/Users/rahulavasarala/Applications/"
+      - "/Applications/"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/pkg-config"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_APPBUNDLE_PATH:
+        - "/Users/rahulavasarala/Applications"
+        - "/Applications"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPkgConfig.cmake:761 (find_library)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPkgConfig.cmake:811 (_pkg_find_libs)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPkgConfig.cmake:1149 (_pkg_recalculate)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPkgConfig.cmake:1166 (_pkg_check_modules_internal)"
+      - "CMakeLists.txt:16 (pkg_check_modules)"
+    mode: "library"
+    variable: "pkgcfg_lib_HIREDIS_hiredis"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "hiredis"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/lib/"
+    found: "/opt/miniconda3/envs/cl-rdp/lib/libhiredis.dylib"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPython/Support.cmake:2190 (find_program)"
+      - "/opt/miniconda3/envs/cl-rdp/share/cmake-4.4/Modules/FindPython3.cmake:699 (include)"
+      - "CMakeLists.txt:36 (find_package)"
+    mode: "program"
+    variable: "_Python3_EXECUTABLE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: false
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "python3.15mu"
+      - "python3.15m"
+      - "python3.15u"
+      - "python3.15"
+      - "python3.15dmu"
+      - "python3.15dm"
+      - "python3.15du"
+      - "python3.15d"
+      - "python3.14mu"
+      - "python3.14m"
+      - "python3.14u"
+      - "python3.14"
+      - "python3.14dmu"
+      - "python3.14dm"
+      - "python3.14du"
+      - "python3.14d"
+      - "python3.13mu"
+      - "python3.13m"
+      - "python3.13u"
+      - "python3.13"
+      - "python3.13dmu"
+      - "python3.13dm"
+      - "python3.13du"
+      - "python3.13d"
+      - "python3.12mu"
+      - "python3.12m"
+      - "python3.12u"
+      - "python3.12"
+      - "python3.12dmu"
+      - "python3.12dm"
+      - "python3.12du"
+      - "python3.12d"
+      - "python3.11mu"
+      - "python3.11m"
+      - "python3.11u"
+      - "python3.11"
+      - "python3.11dmu"
+      - "python3.11dm"
+      - "python3.11du"
+      - "python3.11d"
+      - "python3.10mu"
+      - "python3.10m"
+      - "python3.10u"
+      - "python3.10"
+      - "python3.10dmu"
+      - "python3.10dm"
+      - "python3.10du"
+      - "python3.10d"
+      - "python3.9mu"
+      - "python3.9m"
+      - "python3.9u"
+      - "python3.9"
+      - "python3.9dmu"
+      - "python3.9dm"
+      - "python3.9du"
+      - "python3.9d"
+      - "python3.8mu"
+      - "python3.8m"
+      - "python3.8u"
+      - "python3.8"
+      - "python3.8dmu"
+      - "python3.8dm"
+      - "python3.8du"
+      - "python3.8d"
+      - "python3.7mu"
+      - "python3.7m"
+      - "python3.7u"
+      - "python3.7"
+      - "python3.7dmu"
+      - "python3.7dm"
+      - "python3.7du"
+      - "python3.7d"
+      - "python3.6mu"
+      - "python3.6m"
+      - "python3.6u"
+      - "python3.6"
+      - "python3.6dmu"
+      - "python3.6dm"
+      - "python3.6du"
+      - "python3.6d"
+      - "python3.5mu"
+      - "python3.5m"
+      - "python3.5u"
+      - "python3.5"
+      - "python3.5dmu"
+      - "python3.5dm"
+      - "python3.5du"
+      - "python3.5d"
+      - "python3.4mu"
+      - "python3.4m"
+      - "python3.4u"
+      - "python3.4"
+      - "python3.4dmu"
+      - "python3.4dm"
+      - "python3.4du"
+      - "python3.4d"
+      - "python3.3mu"
+      - "python3.3m"
+      - "python3.3u"
+      - "python3.3"
+      - "python3.3dmu"
+      - "python3.3dm"
+      - "python3.3du"
+      - "python3.3d"
+      - "python3.2mu"
+      - "python3.2m"
+      - "python3.2u"
+      - "python3.2"
+      - "python3.2dmu"
+      - "python3.2dm"
+      - "python3.2du"
+      - "python3.2d"
+      - "python3.1mu"
+      - "python3.1m"
+      - "python3.1u"
+      - "python3.1"
+      - "python3.1dmu"
+      - "python3.1dm"
+      - "python3.1du"
+      - "python3.1d"
+      - "python3.0mu"
+      - "python3.0m"
+      - "python3.0u"
+      - "python3.0"
+      - "python3.0dmu"
+      - "python3.0dm"
+      - "python3.0du"
+      - "python3.0d"
+      - "python3mu"
+      - "python3m"
+      - "python3u"
+      - "python3"
+      - "python3dmu"
+      - "python3dm"
+      - "python3du"
+      - "python3d"
+      - "pythonmu"
+      - "pythonm"
+      - "pythonu"
+      - "python"
+      - "pythondmu"
+      - "pythondm"
+      - "pythondu"
+      - "pythond"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/opt/miniconda3/envs/cl-rdp/Scripts/"
+      - "/opt/miniconda3/envs/cl-rdp/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15mu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15m"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15u"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15dmu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15dm"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15du"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.15d"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14mu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14m"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14u"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14dmu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14dm"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14du"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.14d"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13mu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13m"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13u"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13dmu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13dm"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13du"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.13d"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12mu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12m"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12u"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12dmu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12dm"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12du"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.12d"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.11mu"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.11m"
+      - "/opt/miniconda3/envs/cl-rdp/bin/python3.11u"
+    found: "/opt/miniconda3/envs/cl-rdp/bin/python3.11"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_APPBUNDLE_PATH:
+        - "/Users/rahulavasarala/Applications"
+        - "/Applications"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "CMakeLists.txt:46 (find_path)"
+    mode: "path"
+    variable: "MUJOCO_INCLUDE_DIR"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "mujoco/mujoco.h"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/include/"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/"
+      - "/opt/miniconda3/envs/cl-rdp/bin/include/"
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/include/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/include/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/include/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/include/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/include/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/include/"
+      - "/usr/bin/"
+      - "/bin/include/"
+      - "/bin/"
+      - "/usr/sbin/include/"
+      - "/usr/sbin/"
+      - "/sbin/include/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/include/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/include/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/include/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/usr/local/go/bin/include/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/include/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/include/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Users/rahulavasarala/.local/bin/include/"
+      - "/Users/rahulavasarala/.local/bin/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/"
+      - "/opt/homebrew/include/include/"
+      - "/opt/homebrew/include/"
+      - "/opt/homebrew/include/"
+      - "/opt/homebrew/"
+      - "/usr/local/include/include/"
+      - "/usr/local/include/"
+      - "/usr/local/include/"
+      - "/usr/local/"
+      - "/usr/include/include/"
+      - "/usr/include/"
+      - "/usr/include/"
+      - "/usr/"
+      - "/include/include/"
+      - "/include/"
+      - "/opt/miniconda3/envs/cl-rdp/include/include/"
+      - "/opt/miniconda3/envs/cl-rdp/include/"
+      - "/opt/miniconda3/envs/cl-rdp/include/"
+      - "/opt/miniconda3/envs/cl-rdp/"
+      - "/usr/X11R6/include/include/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/include/include/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/"
+      - "/opt/include/include/"
+      - "/opt/include/"
+      - "/opt/include/"
+      - "/opt/"
+      - "/sw/include/include/"
+      - "/sw/include/"
+      - "/sw/include/"
+      - "/sw/"
+      - "/opt/local/include/include/"
+      - "/opt/local/include/"
+      - "/opt/local/include/"
+      - "/opt/local/"
+      - "/usr/include/X11/include/"
+      - "/usr/include/X11/"
+      - "/Users/rahulavasarala/Library/Frameworks/include/"
+      - "/Users/rahulavasarala/Library/Frameworks/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/include/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/"
+      - "/Library/Developer/CommandLineTools/Library/Frameworks/include/"
+      - "/Library/Developer/CommandLineTools/Library/Frameworks/"
+      - "/Library/Frameworks/include/"
+      - "/Library/Frameworks/"
+      - "/Network/Library/Frameworks/include/"
+      - "/Network/Library/Frameworks/"
+      - "/System/Library/Frameworks/include/"
+      - "/System/Library/Frameworks/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/bin/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/.juliaup/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/.juliaup/bin/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/bin/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/sbin/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/sbin/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/bin/mujoco.framework/Headers/mujoco.h"
+      - "/System/Cryptexes/App/usr/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/System/Cryptexes/App/usr/bin/mujoco.framework/Headers/mujoco.h"
+      - "/usr/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/bin/mujoco.framework/Headers/mujoco.h"
+      - "/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/bin/mujoco.framework/Headers/mujoco.h"
+      - "/usr/sbin/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/sbin/mujoco.framework/Headers/mujoco.h"
+      - "/sbin/include/mujoco.framework/Headers/mujoco.h"
+      - "/sbin/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/go/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/go/bin/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/condabin/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/condabin/mujoco.framework/Headers/mujoco.h"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/include/mujoco.framework/Headers/mujoco.h"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/.local/bin/include/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/.local/bin/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/homebrew/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/local/mujoco.framework/Headers/mujoco.h"
+      - "/usr/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/mujoco.framework/Headers/mujoco.h"
+      - "/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/mujoco.framework/Headers/mujoco.h"
+      - "/usr/X11R6/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/X11R6/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/X11R6/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/X11R6/mujoco.framework/Headers/mujoco.h"
+      - "/usr/pkg/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/pkg/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/pkg/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/pkg/mujoco.framework/Headers/mujoco.h"
+      - "/opt/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/mujoco.framework/Headers/mujoco.h"
+      - "/sw/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/sw/include/mujoco.framework/Headers/mujoco.h"
+      - "/sw/include/mujoco.framework/Headers/mujoco.h"
+      - "/sw/mujoco.framework/Headers/mujoco.h"
+      - "/opt/local/include/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/local/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/local/include/mujoco.framework/Headers/mujoco.h"
+      - "/opt/local/mujoco.framework/Headers/mujoco.h"
+      - "/usr/include/X11/include/mujoco.framework/Headers/mujoco.h"
+      - "/usr/include/X11/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Users/rahulavasarala/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Developer/CommandLineTools/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/Network/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/Network/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/System/Library/Frameworks/include/mujoco.framework/Headers/mujoco.h"
+      - "/System/Library/Frameworks/mujoco.framework/Headers/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/bin/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/bin/mujoco/mujoco.h"
+      - "/Users/rahulavasarala/.juliaup/bin/include/mujoco/mujoco.h"
+      - "/Users/rahulavasarala/.juliaup/bin/mujoco/mujoco.h"
+      - "/opt/homebrew/bin/include/mujoco/mujoco.h"
+      - "/opt/homebrew/bin/mujoco/mujoco.h"
+      - "/opt/homebrew/sbin/include/mujoco/mujoco.h"
+      - "/opt/homebrew/sbin/mujoco/mujoco.h"
+      - "/usr/local/bin/include/mujoco/mujoco.h"
+      - "/usr/local/bin/mujoco/mujoco.h"
+      - "/System/Cryptexes/App/usr/bin/include/mujoco/mujoco.h"
+      - "/System/Cryptexes/App/usr/bin/mujoco/mujoco.h"
+      - "/usr/bin/include/mujoco/mujoco.h"
+      - "/usr/bin/mujoco/mujoco.h"
+      - "/bin/include/mujoco/mujoco.h"
+      - "/bin/mujoco/mujoco.h"
+      - "/usr/sbin/include/mujoco/mujoco.h"
+      - "/usr/sbin/mujoco/mujoco.h"
+      - "/sbin/include/mujoco/mujoco.h"
+      - "/sbin/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/include/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/include/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/include/mujoco/mujoco.h"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/mujoco/mujoco.h"
+      - "/usr/local/go/bin/include/mujoco/mujoco.h"
+      - "/usr/local/go/bin/mujoco/mujoco.h"
+      - "/opt/miniconda3/condabin/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/condabin/mujoco/mujoco.h"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/include/mujoco/mujoco.h"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/mujoco/mujoco.h"
+      - "/Users/rahulavasarala/.local/bin/include/mujoco/mujoco.h"
+      - "/Users/rahulavasarala/.local/bin/mujoco/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/include/mujoco/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mujoco/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mujoco/mujoco.h"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/mujoco/mujoco.h"
+      - "/opt/homebrew/include/include/mujoco/mujoco.h"
+      - "/opt/homebrew/include/mujoco/mujoco.h"
+      - "/opt/homebrew/include/mujoco/mujoco.h"
+      - "/opt/homebrew/mujoco/mujoco.h"
+      - "/usr/local/include/include/mujoco/mujoco.h"
+      - "/usr/local/include/mujoco/mujoco.h"
+      - "/usr/local/include/mujoco/mujoco.h"
+      - "/usr/local/mujoco/mujoco.h"
+      - "/usr/include/include/mujoco/mujoco.h"
+      - "/usr/include/mujoco/mujoco.h"
+      - "/usr/include/mujoco/mujoco.h"
+      - "/usr/mujoco/mujoco.h"
+      - "/include/include/mujoco/mujoco.h"
+      - "/include/mujoco/mujoco.h"
+      - "/opt/miniconda3/envs/cl-rdp/include/include/mujoco/mujoco.h"
+    found: "/opt/miniconda3/envs/cl-rdp/include/"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_INCLUDE_PATH:
+        - "/usr/include/X11"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "CMakeLists.txt:49 (find_library)"
+    mode: "library"
+    variable: "MUJOCO_LIBRARY"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "mujoco"
+    candidate_directories:
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/"
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/"
+      - "/opt/homebrew/lib/"
+      - "/opt/homebrew/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/opt/miniconda3/envs/cl-rdp/lib/"
+      - "/opt/miniconda3/envs/cl-rdp/"
+      - "/opt/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/"
+      - "/Library/Developer/CommandLineTools/Library/Frameworks/"
+      - "/Library/Frameworks/"
+      - "/System/Library/Frameworks/"
+    searched_directories:
+      - "/opt/miniconda3/envs/cl-rdp/lib/python3.11/site-packages/mujoco/"
+      - "/opt/miniconda3/envs/cl-rdp/bin/"
+      - "/Users/rahulavasarala/.juliaup/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/usr/local/go/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Applications/iTerm.app/Contents/Resources/utilities/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/"
+      - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/"
+      - "/opt/homebrew/lib/"
+      - "/opt/homebrew/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/"
+      - "/usr/"
+    found: "/opt/miniconda3/envs/cl-rdp/lib/libmujoco.dylib"
+    search_context:
+      ENV{PATH}:
+        - "/opt/miniconda3/envs/cl-rdp/bin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Applications/iTerm.app/Contents/Resources/utilities"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.local/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/miniconda3/envs/cl-rdp"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+...
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineSystem.cmake:212 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Darwin - 24.5.0 - arm64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:468 (find_file)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:506 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/opt/homebrew/share/cmake/Modules/"
+    found: "/opt/homebrew/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/usr/local/go/bin"
+        - "/Users/rahulavasarala/.codex/tmp/arg0/codex-arg0zSj9l7"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Users/rahulavasarala/.juliaup/bin"
+        - "/Users/rahulavasarala/.local/bin"
+        - "/Users/rahulavasarala/.vscode/extensions/openai.chatgpt-26.707.41301-darwin-arm64/bin/macos-aarch64"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /opt/miniconda3/envs/cl-rdp/bin/c++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is Clang, found in:
+        /Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/4.3.1/CompilerIdCXX/a.out
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:296 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Detecting CXX compiler apple sysroot: "/opt/miniconda3/envs/cl-rdp/bin/c++" "-E" "apple-sdk.cpp"
+        # 1 "apple-sdk.cpp"
+        # 1 "<built-in>" 1
+        # 1 "<built-in>" 3
+        # 539 "<built-in>" 3
+        # 1 "<command line>" 1
+        # 1 "<built-in>" 2
+        # 1 "apple-sdk.cpp" 2
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 1 3 4
+        # 86 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityVersions.h" 1 3 4
+        # 87 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 2 3 4
+        # 206 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 1 3 4
+        # 177 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 1 3 4
+        # 176 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 3 4
+        # 1 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternalLegacy.h" 1 3 4
+        # 177 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h" 2 3 4
+        # 178 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/Availability.h" 2 3 4
+        # 207 "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/AvailabilityMacros.h" 2 3 4
+        # 2 "apple-sdk.cpp" 2
+        
+        
+      Found apple sysroot: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW"
+      binary: "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/opt/miniconda3/envs/cl-rdp/bin/clang-scan-deps-21"
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: ""
+      CMAKE_WARN_DEPRECATED: "ON"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW'
+        
+        Run Build Command(s): /opt/miniconda3/envs/cl-rdp/bin/ninja -v cmTC_1e074
+        [1/2] /opt/miniconda3/envs/cl-rdp/bin/c++   -v -Wl,-v -MD -MT CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        clang version 21.1.8
+        Target: arm64-apple-darwin24.5.0
+        Thread model: posix
+        InstalledDir: /opt/miniconda3/envs/cl-rdp/bin
+        Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg
+        c++: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
+         (in-process)
+         "/opt/miniconda3/envs/cl-rdp/bin/clang-21" -cc1 -triple arm64-apple-macosx14.4.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=non-leaf -ffp-contract=on -fno-rounding-math -funwind-tables=1 -target-sdk-version=14.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fbuiltin-headers-in-system-modules -fdefine-target-os-macros -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.4a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW -target-linker-version 956.6 -v -fcoverage-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW -resource-dir /opt/miniconda3/envs/cl-rdp/lib/clang/21 -dependency-file CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isystem /opt/miniconda3/envs/cl-rdp/bin/../include -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -internal-isystem /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        clang -cc1 version 21.1.8 based upon LLVM 21.1.8 default target arm64-apple-darwin24.5.0
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks"
+        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/miniconda3/envs/cl-rdp/bin/../include
+         /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1
+         /opt/miniconda3/envs/cl-rdp/lib/clang/21/include
+         /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include
+         /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)
+        End of search list.
+        [2/2] : && /opt/miniconda3/envs/cl-rdp/bin/c++  -v -Wl,-v CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_1e074   && :
+        clang version 21.1.8
+        Target: arm64-apple-darwin24.5.0
+        Thread model: posix
+        InstalledDir: /opt/miniconda3/envs/cl-rdp/bin
+        Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg
+         "/opt/miniconda3/envs/cl-rdp/bin/ld" -demangle -lto_library /opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib -dynamic -arch arm64 -platform_version macos 14.4.0 14.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_1e074 -v CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -L /opt/miniconda3/envs/cl-rdp/bin/../lib -rpath /opt/miniconda3/envs/cl-rdp/bin/../lib -lc++ -lSystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a
+        @(#)PROGRAM:ld  PROJECT:ld64-956.6
+        BUILD 09:52:14 Oct 29 2026
+        configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em riscv32 (tvOS)
+        Library search paths:
+        	/opt/miniconda3/envs/cl-rdp/lib
+        	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib
+        Framework search paths:
+        	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:122 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Effective list of requested architectures (possibly empty)  : ""
+      Effective list of architectures found in the ABI info binary: "arm64"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:217 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/miniconda3/envs/cl-rdp/bin/../include]
+          add: [/opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1]
+          add: [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+          add: [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        end of search list found
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/bin/../include] ==> [/opt/miniconda3/envs/cl-rdp/include]
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1] ==> [/opt/miniconda3/envs/cl-rdp/include/c++/v1]
+        collapse include dir [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include] ==> [/opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+        collapse include dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        implicit include dirs: [/opt/miniconda3/envs/cl-rdp/include;/opt/miniconda3/envs/cl-rdp/include/c++/v1;/opt/miniconda3/envs/cl-rdp/lib/clang/21/include;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:253 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
+        ignore line: [Change Dir: '/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW']
+        ignore line: []
+        ignore line: [Run Build Command(s): /opt/miniconda3/envs/cl-rdp/bin/ninja -v cmTC_1e074]
+        ignore line: [[1/2] /opt/miniconda3/envs/cl-rdp/bin/c++   -v -Wl -v -MD -MT CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [clang version 21.1.8]
+        ignore line: [Target: arm64-apple-darwin24.5.0]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /opt/miniconda3/envs/cl-rdp/bin]
+        ignore line: [Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg]
+        ignore line: [c++: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
+        ignore line: [ (in-process)]
+        ignore line: [ "/opt/miniconda3/envs/cl-rdp/bin/clang-21" -cc1 -triple arm64-apple-macosx14.4.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=non-leaf -ffp-contract=on -fno-rounding-math -funwind-tables=1 -target-sdk-version=14.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fbuiltin-headers-in-system-modules -fdefine-target-os-macros -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.4a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW -target-linker-version 956.6 -v -fcoverage-compilation-dir=/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/build/simulation/CMakeFiles/CMakeScratch/TryCompile-SmyQNW -resource-dir /opt/miniconda3/envs/cl-rdp/lib/clang/21 -dependency-file CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isystem /opt/miniconda3/envs/cl-rdp/bin/../include -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -internal-isystem /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [clang -cc1 version 21.1.8 based upon LLVM 21.1.8 default target arm64-apple-darwin24.5.0]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks"]
+        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/bin/../include]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/bin/../include/c++/v1]
+        ignore line: [ /opt/miniconda3/envs/cl-rdp/lib/clang/21/include]
+        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include]
+        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)]
+        ignore line: [End of search list.]
+        ignore line: [[2/2] : && /opt/miniconda3/envs/cl-rdp/bin/c++  -v -Wl -v CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_1e074   && :]
+        ignore line: [clang version 21.1.8]
+        ignore line: [Target: arm64-apple-darwin24.5.0]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /opt/miniconda3/envs/cl-rdp/bin]
+        ignore line: [Configuration file: /opt/miniconda3/envs/cl-rdp/bin/arm64-apple-darwin-clang++.cfg]
+        link line: [ "/opt/miniconda3/envs/cl-rdp/bin/ld" -demangle -lto_library /opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib -dynamic -arch arm64 -platform_version macos 14.4.0 14.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_1e074 -v CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o -L /opt/miniconda3/envs/cl-rdp/bin/../lib -rpath /opt/miniconda3/envs/cl-rdp/bin/../lib -lc++ -lSystem /opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+          arg [/opt/miniconda3/envs/cl-rdp/bin/ld] ==> ignore
+          arg [-demangle] ==> ignore
+          arg [-lto_library] ==> ignore, skip following value
+          arg [/opt/miniconda3/envs/cl-rdp/lib/libLTO.21.1.dylib] ==> skip value of -lto_library
+          arg [-dynamic] ==> ignore
+          arg [-arch] ==> ignore
+          arg [arm64] ==> ignore
+          arg [-platform_version] ==> ignore
+          arg [macos] ==> ignore
+          arg [14.4.0] ==> ignore
+          arg [14.4] ==> ignore
+          arg [-syslibroot] ==> ignore
+          arg [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk] ==> ignore
+          arg [-mllvm] ==> ignore
+          arg [-enable-linkonceodr-outlining] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_1e074] ==> ignore
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_1e074.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-L/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> dir [/opt/miniconda3/envs/cl-rdp/bin/../lib]
+          arg [-rpath] ==> ignore
+          arg [/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> ignore
+          arg [-lc++] ==> lib [c++]
+          arg [-lSystem] ==> lib [System]
+          arg [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a] ==> lib [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+        linker tool for 'CXX': /opt/miniconda3/envs/cl-rdp/bin/ld
+        Library search paths: [;/opt/miniconda3/envs/cl-rdp/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        Framework search paths: [;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/]
+        remove lib [System]
+        remove lib [/opt/miniconda3/envs/cl-rdp/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+        collapse library dir [/opt/miniconda3/envs/cl-rdp/bin/../lib] ==> [/opt/miniconda3/envs/cl-rdp/lib]
+        collapse library dir [/opt/miniconda3/envs/cl-rdp/lib] ==> [/opt/miniconda3/envs/cl-rdp/lib]
+        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        collapse framework dir [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks]
+        implicit libs: [c++]
+        implicit objs: []
+        implicit dirs: [/opt/miniconda3/envs/cl-rdp/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib]
+        implicit fwks: [/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:38 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:299 (cmake_determine_linker_id)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "/opt/miniconda3/envs/cl-rdp/bin/ld" "-v"
+      @(#)PROGRAM:ld  PROJECT:ld64-956.6
+      BUILD 09:52:14 Oct 29 2026
+      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em riscv32 (tvOS)
+      LTO support using: LLVM version 21.1.8 (static support for 30, runtime is 30)
+      TAPI support using: conda-forge TAPI version 1600.0.11 (https://github.com/tpoechtrager/apple-libtapi/commit/593d29141bf176d24021208c75af54a2ef23c38b)
+...

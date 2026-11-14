@@ -1,0 +1,4 @@
+Simulation.cpp will contain the lightweight mujoco simulation control loop
+
+The task at hand will be fixed --- so there are two objects -- 2 black squares of different sizes and different position
+and orientations

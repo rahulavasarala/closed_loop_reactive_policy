@@ -1,0 +1,19 @@
+name: cl-rdp
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pytorch
+  - mujoco
+  - cmake
+  - ninja
+  - pkg-config
+  - cxx-compiler
+  - eigen=3.4
+  - glfw
+  - libhiredis
+  - redis-server

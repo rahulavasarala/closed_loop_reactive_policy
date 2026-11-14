@@ -1,0 +1,449 @@
+#include <mujoco/mujoco.h>
+
+#include <Eigen/Core>
+#include <Eigen/Geometry>
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <csignal>
+#include <exception>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "redis_client.hpp"
+
+#ifndef PANDA_SCENE_PATH
+#error "PANDA_SCENE_PATH must be provided by CMake"
+#endif
+
+namespace {
+
+constexpr int kArmDof = 7;
+constexpr double kControlFrequencyHz = 1000.0;
+constexpr double kTaskRegularization = 1e-6;
+constexpr double kMassRegularization = 1e-9;
+constexpr double kQuaternionNormEpsilon = 1e-8;
+
+constexpr char kRedisNamespace[] = "sim";
+constexpr char kQposKey[] = "franka::qpos";
+constexpr char kQvelKey[] = "franka::qvel";
+constexpr char kDesiredPositionKey[] = "franka::desired_cartesian_position";
+constexpr char kDesiredOrientationKey[] = "franka::desired_cartesian_orientation";
+constexpr char kCurrentPositionKey[] = "franka::current_cartesian_position";
+constexpr char kCurrentOrientationKey[] = "franka::current_cartesian_orientation";
+constexpr char kCommandedTorquesKey[] = "franka::commanded_torques";
+
+constexpr std::array<const char*, kArmDof> kArmJointNames = {
+    "joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"};
+constexpr std::array<const char*, kArmDof> kArmActuatorNames = {
+    "actuator1", "actuator2", "actuator3", "actuator4", "actuator5", "actuator6", "actuator7"};
+
+using Vector3 = Eigen::Vector3d;
+using Vector4 = Eigen::Vector4d;
+using Vector6 = Eigen::Matrix<double, 6, 1>;
+using Vector7 = Eigen::Matrix<double, kArmDof, 1>;
+using Matrix67 = Eigen::Matrix<double, 6, kArmDof>;
+using Matrix76 = Eigen::Matrix<double, kArmDof, 6>;
+using Matrix6 = Eigen::Matrix<double, 6, 6>;
+using Matrix7 = Eigen::Matrix<double, kArmDof, kArmDof>;
+
+struct RobotIds {
+  int link7_body = -1;
+  std::array<int, kArmDof> qpos_addresses{};
+  std::array<int, kArmDof> dof_addresses{};
+  std::array<int, kArmDof> actuator_ids{};
+};
+
+std::atomic<bool> shutdown_requested = false;
+
+void handle_interrupt(int) {
+  shutdown_requested.store(true);
+}
+
+int require_id(const mjModel* model, mjtObj type, const char* name) {
+  const int id = mj_name2id(model, type, name);
+  if (id < 0) {
+    throw std::runtime_error(std::string("Missing MuJoCo object: ") + name);
+  }
+  return id;
+}
+
+RobotIds resolve_robot_ids(const mjModel* model) {
+  RobotIds ids;
+  ids.link7_body = require_id(model, mjOBJ_BODY, "link7");
+  for (int index = 0; index < kArmDof; ++index) {
+    const int joint_id = require_id(model, mjOBJ_JOINT, kArmJointNames[index]);
+    ids.qpos_addresses[index] = model->jnt_qposadr[joint_id];
+    ids.dof_addresses[index] = model->jnt_dofadr[joint_id];
+    ids.actuator_ids[index] =
+        require_id(model, mjOBJ_ACTUATOR, kArmActuatorNames[index]);
+  }
+  return ids;
+}
+
+template <int Size>
+bool copy_vector(const Eigen::MatrixXd& source,
+                 Eigen::Matrix<double, Size, 1>* destination) {
+  if (source.size() != Size || !source.allFinite()) {
+    return false;
+  }
+  for (int index = 0; index < Size; ++index) {
+    (*destination)(index) = source(index);
+  }
+  return true;
+}
+
+bool normalize_quaternion(Vector4* quaternion) {
+  if (!quaternion->allFinite()) {
+    return false;
+  }
+  const double norm = quaternion->norm();
+  if (norm < kQuaternionNormEpsilon) {
+    return false;
+  }
+  *quaternion /= norm;
+  return true;
+}
+
+Vector3 quaternion_error(const Vector4& desired, const Vector4& current) {
+  const Eigen::Quaterniond desired_quaternion(desired(0), desired(1), desired(2),
+                                              desired(3));
+  const Eigen::Quaterniond current_quaternion(current(0), current(1), current(2),
+                                              current(3));
+  Eigen::Quaterniond error = desired_quaternion * current_quaternion.conjugate();
+  if (error.w() < 0.0) {
+    error.coeffs() *= -1.0;
+  }
+
+  const Vector3 vector_part(error.x(), error.y(), error.z());
+  const double sine_half_angle = vector_part.norm();
+  if (sine_half_angle < 1e-10) {
+    return 2.0 * vector_part;
+  }
+  const double angle = 2.0 * std::atan2(sine_half_angle, error.w());
+  return angle * vector_part / sine_half_angle;
+}
+
+void set_robot_state(const RobotIds& ids, const Vector7& q, const Vector7& dq,
+                     mjData* data) {
+  for (int index = 0; index < kArmDof; ++index) {
+    data->qpos[ids.qpos_addresses[index]] = q(index);
+    data->qvel[ids.dof_addresses[index]] = dq(index);
+  }
+}
+
+void calculate_kinematics(const mjModel* model, mjData* data, const RobotIds& ids,
+                          const Vector7& dq, Vector3* position,
+                          Vector4* orientation, Matrix67* jacobian,
+                          Vector6* spatial_velocity) {
+  position->setZero();
+  for (int index = 0; index < 3; ++index) {
+    (*position)(index) = data->xpos[3 * ids.link7_body + index];
+  }
+
+  std::array<mjtNum, 4> quaternion{};
+  mju_mat2Quat(quaternion.data(), data->xmat + 9 * ids.link7_body);
+  for (int index = 0; index < 4; ++index) {
+    (*orientation)(index) = quaternion[index];
+  }
+
+  std::vector<mjtNum> jacobian_position(3 * model->nv, 0.0);
+  std::vector<mjtNum> jacobian_rotation(3 * model->nv, 0.0);
+  mj_jac(model, data, jacobian_position.data(), jacobian_rotation.data(),
+         data->xpos + 3 * ids.link7_body, ids.link7_body);
+
+  for (int column = 0; column < kArmDof; ++column) {
+    const int dof_address = ids.dof_addresses[column];
+    for (int row = 0; row < 3; ++row) {
+      (*jacobian)(row, column) = jacobian_position[row * model->nv + dof_address];
+      (*jacobian)(row + 3, column) =
+          jacobian_rotation[row * model->nv + dof_address];
+    }
+  }
+  *spatial_velocity = *jacobian * dq;
+}
+
+Matrix7 calculate_arm_mass_matrix(const mjModel* model, const mjData* data,
+                                  const RobotIds& ids) {
+  std::vector<mjtNum> full_mass(model->nv * model->nv, 0.0);
+  mj_fullM(model, data, full_mass.data());
+
+  Matrix7 mass_matrix;
+  for (int row = 0; row < kArmDof; ++row) {
+    for (int column = 0; column < kArmDof; ++column) {
+      mass_matrix(row, column) =
+          full_mass[ids.dof_addresses[row] * model->nv + ids.dof_addresses[column]];
+    }
+  }
+  return mass_matrix;
+}
+
+Vector7 calculate_torques(const mjModel* model, const mjData* data,
+                          const RobotIds& ids, const Vector7& q,
+                          const Vector7& dq, const Vector7& nullspace_target,
+                          const Vector3& current_position,
+                          const Vector4& current_orientation,
+                          const Vector3& desired_position,
+                          const Vector4& desired_orientation,
+                          const Matrix67& jacobian,
+                          const Vector6& spatial_velocity) {
+  constexpr double kPositionKp = 100.0;
+  constexpr double kPositionKd = 20.0;
+  constexpr double kOrientationKp = 256.0;
+  constexpr double kOrientationKd = 32.0;
+  constexpr double kNullspaceKp = 10.0;
+  constexpr double kNullspaceKd = 6.32;
+
+  const Matrix7 mass_matrix = calculate_arm_mass_matrix(model, data, ids);
+  Eigen::LDLT<Matrix7> mass_solver(mass_matrix +
+                                    kMassRegularization * Matrix7::Identity());
+  if (mass_solver.info() != Eigen::Success) {
+    throw std::runtime_error("Could not factorize arm mass matrix.");
+  }
+
+  const Matrix76 mass_inverse_jacobian_transpose =
+      mass_solver.solve(jacobian.transpose());
+  const Matrix6 task_inertia_inverse =
+      jacobian * mass_inverse_jacobian_transpose +
+      kTaskRegularization * Matrix6::Identity();
+  Eigen::LDLT<Matrix6> task_solver(task_inertia_inverse);
+  if (task_solver.info() != Eigen::Success) {
+    throw std::runtime_error("Could not factorize task inertia matrix.");
+  }
+  const Matrix6 task_inertia = task_solver.solve(Matrix6::Identity());
+  const Matrix76 dynamically_consistent_inverse =
+      mass_inverse_jacobian_transpose * task_inertia;
+
+  Vector6 task_acceleration;
+  task_acceleration.head<3>() =
+      kPositionKp * (desired_position - current_position) -
+      kPositionKd * spatial_velocity.head<3>();
+  task_acceleration.tail<3>() =
+      kOrientationKp * quaternion_error(desired_orientation, current_orientation) -
+      kOrientationKd * spatial_velocity.tail<3>();
+
+  const Vector7 task_torque = jacobian.transpose() * task_inertia * task_acceleration;
+  const Matrix7 nullspace_projector =
+      Matrix7::Identity() - dynamically_consistent_inverse * jacobian;
+  const Vector7 nullspace_torque =
+      kNullspaceKp * (nullspace_target - q) - kNullspaceKd * dq;
+  return task_torque + nullspace_projector.transpose() * nullspace_torque;
+}
+
+Vector7 calculate_simulator_bias(const mjModel* model, mjData* gravity_data,
+                                 const RobotIds& ids, const Vector7& q) {
+  for (int index = 0; index < kArmDof; ++index) {
+    gravity_data->qpos[ids.qpos_addresses[index]] = q(index);
+  }
+  mju_zero(gravity_data->qvel, model->nv);
+  mju_zero(gravity_data->qacc, model->nv);
+  mj_forward(model, gravity_data);
+
+  Vector7 bias;
+  for (int index = 0; index < kArmDof; ++index) {
+    bias(index) = gravity_data->qfrc_bias[ids.dof_addresses[index]];
+  }
+  return bias;
+}
+
+void limit_residual_torques(const mjModel* model, const RobotIds& ids,
+                            const Vector7& simulator_bias, Vector7* torques) {
+  for (int index = 0; index < kArmDof; ++index) {
+    const int actuator_id = ids.actuator_ids[index];
+    const double lower = model->actuator_ctrlrange[2 * actuator_id];
+    const double upper = model->actuator_ctrlrange[2 * actuator_id + 1];
+    (*torques)(index) = std::clamp((*torques)(index),
+                                   lower - simulator_bias(index),
+                                   upper - simulator_bias(index));
+  }
+}
+
+bool wait_for_initial_state(mujocosai::RedisClient* redis, Vector7* q,
+                            Vector7* dq) {
+  while (!shutdown_requested.load()) {
+    try {
+      if (redis->exists(kQposKey) && redis->exists(kQvelKey)) {
+        const Eigen::MatrixXd q_raw = redis->getEigen(kQposKey);
+        const Eigen::MatrixXd dq_raw = redis->getEigen(kQvelKey);
+        if (copy_vector(q_raw, q) && copy_vector(dq_raw, dq)) {
+          return true;
+        }
+      }
+    } catch (const std::exception&) {
+      // Redis can be available before the simulator has initialized its values.
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  return false;
+}
+
+}  // namespace
+
+int main() {
+  mjModel* model = nullptr;
+  mjData* data = nullptr;
+  mjData* gravity_data = nullptr;
+  int exit_code = 0;
+
+  try {
+    std::signal(SIGINT, handle_interrupt);
+    std::signal(SIGTERM, handle_interrupt);
+
+    char load_error[1024] = "Could not load MuJoCo scene";
+    model = mj_loadXML(PANDA_SCENE_PATH, nullptr, load_error, sizeof(load_error));
+    if (!model) {
+      throw std::runtime_error(load_error);
+    }
+    const RobotIds ids = resolve_robot_ids(model);
+    const int home_keyframe = require_id(model, mjOBJ_KEY, "scene_home");
+    data = mj_makeData(model);
+    if (!data) {
+      throw std::runtime_error("Could not allocate MuJoCo data.");
+    }
+    gravity_data = mj_makeData(model);
+    if (!gravity_data) {
+      throw std::runtime_error("Could not allocate MuJoCo gravity data.");
+    }
+    mj_resetDataKeyframe(model, data, home_keyframe);
+    mj_resetDataKeyframe(model, gravity_data, home_keyframe);
+
+    mujocosai::RedisClient redis(kRedisNamespace);
+    redis.connect();
+
+    Vector7 q = Vector7::Zero();
+    Vector7 dq = Vector7::Zero();
+    if (!wait_for_initial_state(&redis, &q, &dq)) {
+      throw std::runtime_error("Controller stopped before simulator state was available.");
+    }
+
+    set_robot_state(ids, q, dq, data);
+    mj_forward(model, data);
+
+    Vector3 current_position;
+    Vector4 current_orientation;
+    Matrix67 jacobian;
+    Vector6 spatial_velocity;
+    calculate_kinematics(model, data, ids, dq, &current_position,
+                         &current_orientation, &jacobian, &spatial_velocity);
+
+    Vector3 desired_position = current_position;
+    Vector4 desired_orientation = current_orientation;
+    bool valid_existing_goal = false;
+    try {
+      if (redis.exists(kDesiredPositionKey) && redis.exists(kDesiredOrientationKey)) {
+        const Eigen::MatrixXd position_raw = redis.getEigen(kDesiredPositionKey);
+        const Eigen::MatrixXd orientation_raw = redis.getEigen(kDesiredOrientationKey);
+        valid_existing_goal = copy_vector(position_raw, &desired_position) &&
+                              copy_vector(orientation_raw, &desired_orientation) &&
+                              normalize_quaternion(&desired_orientation);
+      }
+    } catch (const std::exception&) {
+      valid_existing_goal = false;
+    }
+    if (!valid_existing_goal) {
+      desired_position = current_position;
+      desired_orientation = current_orientation;
+      redis.setEigen(kDesiredPositionKey, desired_position);
+      redis.setEigen(kDesiredOrientationKey, desired_orientation);
+    }
+
+    const Vector7 nullspace_target = q;
+    Eigen::MatrixXd q_raw;
+    Eigen::MatrixXd dq_raw;
+    Eigen::MatrixXd desired_position_raw;
+    Eigen::MatrixXd desired_orientation_raw;
+    redis.createNewReceiveGroup("controller_inputs");
+    redis.addToReceiveGroup(kQposKey, q_raw, "controller_inputs", false);
+    redis.addToReceiveGroup(kQvelKey, dq_raw, "controller_inputs", false);
+    redis.addToReceiveGroup(kDesiredPositionKey, desired_position_raw,
+                            "controller_inputs", false);
+    redis.addToReceiveGroup(kDesiredOrientationKey, desired_orientation_raw,
+                            "controller_inputs", false);
+
+    Vector7 commanded_torques = Vector7::Zero();
+    redis.createNewSendGroup("controller_outputs");
+    redis.addToSendGroup(kCurrentPositionKey, current_position, "controller_outputs");
+    redis.addToSendGroup(kCurrentOrientationKey, current_orientation,
+                         "controller_outputs");
+    redis.addToSendGroup(kCommandedTorquesKey, commanded_torques,
+                         "controller_outputs");
+
+    const auto period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+        std::chrono::duration<double>(1.0 / kControlFrequencyHz));
+    auto next_tick = std::chrono::steady_clock::now();
+    std::cout << "Panda OSC controller running at 1000 Hz. Redis prefix: sim::franka::.\n";
+
+    while (!shutdown_requested.load()) {
+      next_tick += period;
+      try {
+        redis.receiveAllFromGroup("controller_inputs");
+        Vector7 received_q;
+        Vector7 received_dq;
+        if (copy_vector(q_raw, &received_q) && copy_vector(dq_raw, &received_dq)) {
+          q = received_q;
+          dq = received_dq;
+          Vector3 received_position;
+          Vector4 received_orientation;
+          if (copy_vector(desired_position_raw, &received_position) &&
+              copy_vector(desired_orientation_raw, &received_orientation) &&
+              normalize_quaternion(&received_orientation)) {
+            desired_position = received_position;
+            desired_orientation = received_orientation;
+          }
+
+          set_robot_state(ids, q, dq, data);
+          mj_forward(model, data);
+          calculate_kinematics(model, data, ids, dq, &current_position,
+                               &current_orientation, &jacobian, &spatial_velocity);
+          commanded_torques = calculate_torques(
+              model, data, ids, q, dq, nullspace_target, current_position,
+              current_orientation, desired_position, desired_orientation, jacobian,
+              spatial_velocity);
+          const Vector7 simulator_bias =
+              calculate_simulator_bias(model, gravity_data, ids, q);
+          limit_residual_torques(model, ids, simulator_bias, &commanded_torques);
+        } else {
+          commanded_torques.setZero();
+        }
+        redis.sendAllFromGroup("controller_outputs");
+      } catch (const std::exception& error) {
+        std::cerr << "Controller cycle failed: " << error.what() << "\n";
+        commanded_torques.setZero();
+        try {
+          redis.sendAllFromGroup("controller_outputs");
+        } catch (const std::exception&) {
+          // The next cycle retries the Redis connection already held by the client.
+        }
+      }
+
+      const auto now = std::chrono::steady_clock::now();
+      if (now < next_tick) {
+        std::this_thread::sleep_until(next_tick);
+      } else {
+        next_tick = now;
+      }
+    }
+
+    commanded_torques.setZero();
+    redis.sendAllFromGroup("controller_outputs");
+  } catch (const std::exception& error) {
+    std::cerr << error.what() << "\n";
+    exit_code = 1;
+  }
+
+  if (data) {
+    mj_deleteData(data);
+  }
+  if (gravity_data) {
+    mj_deleteData(gravity_data);
+  }
+  if (model) {
+    mj_deleteModel(model);
+  }
+  return exit_code;
+}
