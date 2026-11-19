@@ -1,14 +1,17 @@
 #include <GLFW/glfw3.h>
 #include <mujoco/mujoco.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <csignal>
 #include <cstdint>
 #include <exception>
 #include <iostream>
 #include <mutex>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -23,6 +26,7 @@
 namespace {
 
 using Eigen::Vector3d;
+using Eigen::Vector4d;
 using Eigen::VectorXd;
 
 constexpr int kArmDof = 7;
@@ -33,17 +37,48 @@ constexpr double kSimulationFrequencyHz = 1000.0;
 constexpr int kCameraWidth = 640;
 constexpr int kCameraHeight = 480;
 constexpr double kCameraRateHz = 30.0;
+constexpr double kGripperMaxApertureMeters = 0.08;
+
+// Reset randomization hyperparameters.
+constexpr std::uint32_t kBlockRandomizationBaseSeed = 20261114;
+constexpr double kSourceTableCenterX = 0.40;
+constexpr double kSourceTableCenterY = 0.20;
+constexpr double kTableHalfExtent = 0.15;
+constexpr double kBlockHalfExtentX = 0.03;
+constexpr double kBlockHalfExtentY = 0.02;
+constexpr double kBlockCenterHeight = 0.07;
+constexpr double kBlockPlacementClearance = 0.015;
+constexpr int kBlockPlacementAttempts = 128;
+constexpr double kPi = 3.14159265358979323846;
+
+// Desired-pressure force-loop hyperparameters. The position correction and
+// aperture command are normalized: 0.0 is closed and 1.0 is fully open.
+constexpr double kForcePidKp = 0.08;
+constexpr double kForcePidKi = 0.20;
+constexpr double kForcePidKd = 0.00002;
+constexpr double kForcePositionDeltaX = 0.25;
+constexpr double kForceIntegralLimit = 2.0;
+constexpr double kForceIntegralResetOpenThreshold = 0.05;
+constexpr double kForcePressureTolerance = 0.05;
+constexpr double kForceSaturationEpsilon = 1e-6;
 
 constexpr char kRedisNamespace[] = "sim";
 constexpr char kResetKey[] = "franka::reset";
 constexpr char kCommandedTorquesKey[] = "franka::commanded_torques";
 constexpr char kGripperPositionKey[] = "franka::gripper_q_des";
 constexpr char kGripperTorqueKey[] = "franka::gripper_tau";
+constexpr char kDesiredPressureKey[] = "franka::desired_pressure";
 constexpr char kQposKey[] = "franka::qpos";
 constexpr char kQvelKey[] = "franka::qvel";
 constexpr char kGripperQKey[] = "franka::gripper_q";
 constexpr char kGripperDqKey[] = "franka::gripper_dq";
 constexpr char kSensedForceKey[] = "franka::sensed_force";
+constexpr char kLeftFingertipForceKey[] = "franka::left_fingertip_force";
+constexpr char kRightFingertipForceKey[] = "franka::right_fingertip_force";
+constexpr char kRectangle1PositionKey[] = "objects::rectangle_1::position";
+constexpr char kRectangle1OrientationKey[] = "objects::rectangle_1::orientation";
+constexpr char kRectangle2PositionKey[] = "objects::rectangle_2::position";
+constexpr char kRectangle2OrientationKey[] = "objects::rectangle_2::orientation";
 constexpr char kSimulationTimeKey[] = "franka::simulation_time";
 constexpr char kSharedMemoryName[] = "panda_wrist_camera";
 
@@ -64,6 +99,7 @@ mjrContext viewer_context;
 
 std::mutex simulation_mutex;
 std::atomic<bool> shutdown_requested = false;
+std::atomic<bool> viewer_reset_requested = false;
 volatile std::sig_atomic_t interrupt_requested = 0;
 
 bool left_mouse_button = false;
@@ -76,13 +112,23 @@ mujocosai::RedisClient redis_client(kRedisNamespace);
 VectorXd q = VectorXd::Zero(kArmDof);
 VectorXd dq = VectorXd::Zero(kArmDof);
 Vector3d fingertip_force = Vector3d::Zero();
-std::string timestamp_ns;
+Vector3d right_fingertip_force = Vector3d::Zero();
+Vector3d rectangle_1_position = Vector3d::Zero();
+Vector4d rectangle_1_orientation = Vector4d::Zero();
+Vector3d rectangle_2_position = Vector3d::Zero();
+Vector4d rectangle_2_orientation = Vector4d::Zero();
+std::string simulation_time_seconds;
 VectorXd commanded_torques = VectorXd::Zero(kArmDof);
 bool reset_requested = false;
-double gripper_aperture_target = 0.08;
+double gripper_opening_target = 1.0;
 double gripper_torque = 0.0;
-double gripper_aperture = 0.0;
-double gripper_aperture_velocity = 0.0;
+double desired_pressure = 0.0;
+double gripper_opening = 0.0;
+double gripper_opening_velocity = 0.0;
+double pressure_integral = 0.0;
+double previous_pressure_error = 0.0;
+double previous_gripper_opening = 1.0;
+std::uint64_t reset_count = 0;
 
 std::array<int, kArmDof> arm_qpos_addresses{};
 std::array<int, kArmDof> arm_dof_addresses{};
@@ -93,14 +139,18 @@ int finger_1_dof_address = -1;
 int finger_2_dof_address = -1;
 int gripper_position_actuator_id = -1;
 int gripper_torque_actuator_id = -1;
-int force_sensor_id = -1;
+int left_force_sensor_id = -1;
+int right_force_sensor_id = -1;
+int rectangle_1_body_id = -1;
+int rectangle_2_body_id = -1;
 int home_keyframe_id = -1;
 
-std::int64_t system_time_ns() {
-  return std::chrono::duration_cast<std::chrono::nanoseconds>(
-             std::chrono::system_clock::now().time_since_epoch())
-      .count();
-}
+struct FreeJointAddresses {
+  int qpos = -1;
+  int dof = -1;
+};
+
+std::array<FreeJointAddresses, 2> rectangle_free_joint_addresses{};
 
 void handle_interrupt(int) {
   interrupt_requested = 1;
@@ -130,7 +180,20 @@ void resolve_model_ids() {
   finger_2_dof_address = model->jnt_dofadr[finger_2_id];
   gripper_position_actuator_id = require_id(mjOBJ_ACTUATOR, "gripper_position");
   gripper_torque_actuator_id = require_id(mjOBJ_ACTUATOR, "gripper_torque");
-  force_sensor_id = require_id(mjOBJ_SENSOR, "left_fingertip_force");
+  left_force_sensor_id = require_id(mjOBJ_SENSOR, "left_fingertip_force");
+  right_force_sensor_id = require_id(mjOBJ_SENSOR, "right_fingertip_force");
+  rectangle_1_body_id = require_id(mjOBJ_BODY, "rectangle_1");
+  rectangle_2_body_id = require_id(mjOBJ_BODY, "rectangle_2");
+  const std::array<const char*, 2> free_joint_names = {
+      "rectangle_1_free_joint", "rectangle_2_free_joint"};
+  for (int index = 0; index < static_cast<int>(free_joint_names.size()); ++index) {
+    const int joint_id = require_id(mjOBJ_JOINT, free_joint_names[index]);
+    if (model->jnt_type[joint_id] != mjJNT_FREE) {
+      throw std::runtime_error("Rectangle joint must be a free joint.");
+    }
+    rectangle_free_joint_addresses[index] = {
+        model->jnt_qposadr[joint_id], model->jnt_dofadr[joint_id]};
+  }
   home_keyframe_id = require_id(mjOBJ_KEY, "scene_home");
 }
 
@@ -143,11 +206,22 @@ void update_state() {
     q(index) = simulation_data->qpos[arm_qpos_addresses[index]];
     dq(index) = simulation_data->qvel[arm_dof_addresses[index]];
   }
-  const int sensor_address = model->sensor_adr[force_sensor_id];
+  const int left_sensor_address = model->sensor_adr[left_force_sensor_id];
+  const int right_sensor_address = model->sensor_adr[right_force_sensor_id];
   for (int index = 0; index < 3; ++index) {
-    fingertip_force(index) = simulation_data->sensordata[sensor_address + index];
+    fingertip_force(index) = simulation_data->sensordata[left_sensor_address + index];
+    right_fingertip_force(index) =
+        simulation_data->sensordata[right_sensor_address + index];
+    rectangle_1_position(index) =
+        simulation_data->xpos[3 * rectangle_1_body_id + index];
+    rectangle_2_position(index) =
+        simulation_data->xpos[3 * rectangle_2_body_id + index];
   }
-  timestamp_ns = std::to_string(system_time_ns());
+  mju_mat2Quat(rectangle_1_orientation.data(),
+               simulation_data->xmat + 9 * rectangle_1_body_id);
+  mju_mat2Quat(rectangle_2_orientation.data(),
+               simulation_data->xmat + 9 * rectangle_2_body_id);
+  simulation_time_seconds = std::to_string(simulation_data->time);
 }
 
 void publish_state() {
@@ -156,27 +230,139 @@ void publish_state() {
                           simulation_data->qpos[finger_2_qpos_address];
   const double aperture_velocity = simulation_data->qvel[finger_1_dof_address] +
                                    simulation_data->qvel[finger_2_dof_address];
-  gripper_aperture = aperture;
-  gripper_aperture_velocity = aperture_velocity;
+  gripper_opening = std::clamp(aperture / kGripperMaxApertureMeters, 0.0, 1.0);
+  gripper_opening_velocity = aperture_velocity / kGripperMaxApertureMeters;
   redis_client.sendAllFromGroup("state");
+}
+
+void reset_pressure_controller() {
+  pressure_integral = 0.0;
+  previous_pressure_error = 0.0;
+  previous_gripper_opening = gripper_opening;
+}
+
+void randomize_rectangles() {
+  std::mt19937 generator(kBlockRandomizationBaseSeed +
+                         static_cast<std::uint32_t>(reset_count++));
+  const double footprint_radius = std::hypot(kBlockHalfExtentX, kBlockHalfExtentY) +
+                                  kBlockPlacementClearance;
+  std::uniform_real_distribution<double> x_distribution(
+      kSourceTableCenterX - kTableHalfExtent + footprint_radius,
+      kSourceTableCenterX + kTableHalfExtent - footprint_radius);
+  std::uniform_real_distribution<double> y_distribution(
+      kSourceTableCenterY - kTableHalfExtent + footprint_radius,
+      kSourceTableCenterY + kTableHalfExtent - footprint_radius);
+  std::uniform_real_distribution<double> yaw_distribution(-kPi, kPi);
+
+  std::array<Vector3d, 2> positions{};
+  for (int block = 0; block < static_cast<int>(positions.size()); ++block) {
+    bool placed = false;
+    for (int attempt = 0; attempt < kBlockPlacementAttempts; ++attempt) {
+      const Vector3d candidate(x_distribution(generator), y_distribution(generator),
+                               kBlockCenterHeight);
+      bool overlaps = false;
+      for (int previous = 0; previous < block; ++previous) {
+        if ((candidate.head<2>() - positions[previous].head<2>()).norm() <
+            2.0 * footprint_radius) {
+          overlaps = true;
+          break;
+        }
+      }
+      if (!overlaps) {
+        positions[block] = candidate;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      throw std::runtime_error("Could not sample non-overlapping block positions.");
+    }
+
+    const FreeJointAddresses& addresses = rectangle_free_joint_addresses[block];
+    const double half_yaw = 0.5 * yaw_distribution(generator);
+    simulation_data->qpos[addresses.qpos + 0] = positions[block](0);
+    simulation_data->qpos[addresses.qpos + 1] = positions[block](1);
+    simulation_data->qpos[addresses.qpos + 2] = positions[block](2);
+    simulation_data->qpos[addresses.qpos + 3] = std::cos(half_yaw);
+    simulation_data->qpos[addresses.qpos + 4] = 0.0;
+    simulation_data->qpos[addresses.qpos + 5] = 0.0;
+    simulation_data->qpos[addresses.qpos + 6] = std::sin(half_yaw);
+    mju_zero(simulation_data->qvel + addresses.dof, 6);
+  }
 }
 
 void reset_simulation() {
   mj_resetDataKeyframe(model, simulation_data, home_keyframe_id);
   mju_zero(simulation_data->qvel, model->nv);
   zero_controls(simulation_data);
+  randomize_rectangles();
   mj_forward(model, simulation_data);
   reset_requested = false;
-  gripper_aperture_target = 0.08;
+  gripper_opening_target = 1.0;
   gripper_torque = 0.0;
-  redis_client.setBool(kResetKey, reset_requested);
-  redis_client.setDouble(kGripperPositionKey, gripper_aperture_target);
-  redis_client.setDouble(kGripperTorqueKey, gripper_torque);
+  desired_pressure = 0.0;
   publish_state();
+  reset_pressure_controller();
+  redis_client.setBool(kResetKey, reset_requested);
+  redis_client.setDouble(kGripperPositionKey, gripper_opening_target);
+  redis_client.setDouble(kGripperTorqueKey, gripper_torque);
+  redis_client.setDouble(kDesiredPressureKey, desired_pressure);
+}
+
+double force_controlled_gripper_opening() {
+  const double nominal_opening = std::clamp(gripper_opening_target, 0.0, 1.0);
+  const double requested_pressure = std::max(desired_pressure, 0.0);
+  if (requested_pressure <= 0.0) {
+    reset_pressure_controller();
+    return nominal_opening;
+  }
+
+  if (gripper_opening > previous_gripper_opening +
+                            kForceIntegralResetOpenThreshold) {
+    pressure_integral = 0.0;
+  }
+  const double measured_pressure =
+      std::max(fingertip_force.norm(), right_fingertip_force.norm());
+  const double raw_pressure_error = requested_pressure - measured_pressure;
+  const double pressure_error =
+      std::abs(raw_pressure_error) <= kForcePressureTolerance
+          ? 0.0
+          : raw_pressure_error;
+  const double derivative =
+      (pressure_error - previous_pressure_error) * kSimulationFrequencyHz;
+  const double candidate_integral = std::clamp(
+      pressure_integral + pressure_error / kSimulationFrequencyHz,
+      -kForceIntegralLimit, kForceIntegralLimit);
+  const double minimum_opening = std::max(0.0, nominal_opening - kForcePositionDeltaX);
+  const double maximum_opening = std::min(1.0, nominal_opening + kForcePositionDeltaX);
+  const auto position_from_integral = [&](double integral) {
+    return nominal_opening -
+           (kForcePidKp * pressure_error + kForcePidKi * integral +
+            kForcePidKd * derivative);
+  };
+
+  const double candidate_position = position_from_integral(candidate_integral);
+  const double clamped_position =
+      std::clamp(candidate_position, minimum_opening, maximum_opening);
+  const bool saturated_closing =
+      clamped_position <= minimum_opening + kForceSaturationEpsilon && pressure_error > 0.0;
+  const bool saturated_opening =
+      clamped_position >= maximum_opening - kForceSaturationEpsilon && pressure_error < 0.0;
+  if (!saturated_closing && !saturated_opening) {
+    pressure_integral = candidate_integral;
+  }
+
+  previous_pressure_error = pressure_error;
+  previous_gripper_opening = gripper_opening;
+  return std::clamp(position_from_integral(pressure_integral),
+                    minimum_opening, maximum_opening);
 }
 
 bool apply_controls() {
   redis_client.receiveAllFromGroup("controls");
+  if (viewer_reset_requested.exchange(false)) {
+    reset_requested = true;
+  }
   if (reset_requested) {
     reset_simulation();
     return false;
@@ -193,7 +379,7 @@ bool apply_controls() {
         gravity_data->qfrc_bias[arm_dof_addresses[index]];
   }
   simulation_data->ctrl[gripper_position_actuator_id] =
-      0.5 * gripper_aperture_target;
+      0.5 * kGripperMaxApertureMeters * force_controlled_gripper_opening();
   simulation_data->ctrl[gripper_torque_actuator_id] =
       gripper_torque;
   return true;
@@ -224,6 +410,9 @@ void keyboard(GLFWwindow* window, int key, int, int action, int) {
   if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE) {
     shutdown_requested = true;
     glfwSetWindowShouldClose(window, GLFW_TRUE);
+  }
+  if (action == GLFW_PRESS && key == GLFW_KEY_BACKSPACE) {
+    viewer_reset_requested = true;
   }
 }
 
@@ -348,17 +537,31 @@ int main() {
                                    "controls");
     redis_client.addToReceiveGroup(kResetKey, reset_requested, "controls");
     redis_client.addToReceiveGroup(kGripperPositionKey,
-                                   gripper_aperture_target, "controls");
+                                   gripper_opening_target, "controls");
     redis_client.addToReceiveGroup(kGripperTorqueKey, gripper_torque,
+                                   "controls");
+    redis_client.addToReceiveGroup(kDesiredPressureKey, desired_pressure,
                                    "controls");
     redis_client.createNewSendGroup("state");
     redis_client.addToSendGroup(kQposKey, q, "state");
     redis_client.addToSendGroup(kQvelKey, dq, "state");
-    redis_client.addToSendGroup(kGripperQKey, gripper_aperture, "state");
-    redis_client.addToSendGroup(kGripperDqKey, gripper_aperture_velocity,
+    redis_client.addToSendGroup(kGripperQKey, gripper_opening, "state");
+    redis_client.addToSendGroup(kGripperDqKey, gripper_opening_velocity,
                                 "state");
     redis_client.addToSendGroup(kSensedForceKey, fingertip_force, "state");
-    redis_client.addToSendGroup(kSimulationTimeKey, timestamp_ns, "state");
+    redis_client.addToSendGroup(kLeftFingertipForceKey, fingertip_force, "state");
+    redis_client.addToSendGroup(kRightFingertipForceKey, right_fingertip_force,
+                                "state");
+    redis_client.addToSendGroup(kRectangle1PositionKey, rectangle_1_position,
+                                "state");
+    redis_client.addToSendGroup(kRectangle1OrientationKey, rectangle_1_orientation,
+                                "state");
+    redis_client.addToSendGroup(kRectangle2PositionKey, rectangle_2_position,
+                                "state");
+    redis_client.addToSendGroup(kRectangle2OrientationKey, rectangle_2_orientation,
+                                "state");
+    redis_client.addToSendGroup(kSimulationTimeKey, simulation_time_seconds,
+                                "state");
     reset_simulation();
 
     if (!glfwInit()) {
@@ -390,12 +593,13 @@ int main() {
     camera_thread = std::thread(
         mujocosai::camera_capture_thread_main, camera_window, model,
         simulation_data, &simulation_mutex, &shutdown_requested,
-        mujocosai::CameraCaptureConfig{require_id(mjOBJ_CAMERA, "wrist_camera"),
+        mujocosai::CameraCaptureConfig{require_id(mjOBJ_CAMERA, "top_down_camera"),
                                        kCameraWidth, kCameraHeight, kCameraRateHz,
                                        kSharedMemoryName});
 
     std::cout << "Panda simulation running. Redis prefix: sim::franka::.\n";
-    std::cout << "Viewer: left drag rotate, right drag pan, scroll zoom, Escape exits.\n";
+    std::cout << "Viewer: left drag rotate, right drag pan, scroll zoom, "
+                 "Backspace resets, Escape exits.\n";
     render_loop(viewer_window);
   } catch (const std::exception& error) {
     std::cerr << error.what() << "\n";

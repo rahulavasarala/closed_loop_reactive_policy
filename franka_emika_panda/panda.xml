@@ -246,6 +246,9 @@
                         <geom class="fingertip_pad_collision_3"/>
                         <geom class="fingertip_pad_collision_4"/>
                         <geom class="fingertip_pad_collision_5"/>
+                        <site name="right_fingertip_force_site" type="box"
+                          pos="0 0.0015 0.0445" size="0.0085 0.0005 0.0085"
+                          rgba="1 0 0 0.35"/>
                       </body>
                     </body>
                   </body>
@@ -285,6 +288,7 @@
 
   <sensor>
     <force name="left_fingertip_force" site="left_fingertip_force_site"/>
+    <force name="right_fingertip_force" site="right_fingertip_force_site"/>
   </sensor>
 
   <contact>

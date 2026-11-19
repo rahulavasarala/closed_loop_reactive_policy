@@ -28,29 +28,38 @@ constexpr double kControlFrequencyHz = 1000.0;
 constexpr double kTaskRegularization = 1e-6;
 constexpr double kMassRegularization = 1e-9;
 constexpr double kQuaternionNormEpsilon = 1e-8;
+constexpr double kLink7ToGripperZRotationRadians = 0.7853981633974483;
+
+using Vector3 = Eigen::Vector3d;
+using Vector4 = Eigen::Vector4d;
+using Vector6 = Eigen::Matrix<double, 6, 1>;
+using Vector7 = Eigen::Matrix<double, kArmDof, 1>;
+using Matrix3 = Eigen::Matrix3d;
+using Matrix67 = Eigen::Matrix<double, 6, kArmDof>;
+using Matrix76 = Eigen::Matrix<double, kArmDof, 6>;
+using Matrix6 = Eigen::Matrix<double, 6, 6>;
+using Matrix7 = Eigen::Matrix<double, kArmDof, kArmDof>;
+
+const Vector3 HOME_POS(0.4, 0.0, 0.5);
+const Matrix3 HOME_ORIENT = (Matrix3() << 1.0, 0.0, 0.0,
+                                          0.0, -1.0, 0.0,
+                                          0.0, 0.0, -1.0)
+                                 .finished();
 
 constexpr char kRedisNamespace[] = "sim";
 constexpr char kQposKey[] = "franka::qpos";
 constexpr char kQvelKey[] = "franka::qvel";
-constexpr char kDesiredPositionKey[] = "franka::desired_cartesian_position";
-constexpr char kDesiredOrientationKey[] = "franka::desired_cartesian_orientation";
-constexpr char kCurrentPositionKey[] = "franka::current_cartesian_position";
-constexpr char kCurrentOrientationKey[] = "franka::current_cartesian_orientation";
+constexpr char kDesiredCartesianPositionKey[] = "franka::desired_cartesian_position";
+constexpr char kDesiredCartesianOrientationKey[] =
+    "franka::desired_cartesian_orientation";
+constexpr char kDesiredPoseKey[] = "franka::desired_pose_7d";
+constexpr char kCurrentPoseKey[] = "franka::current_pose_7d";
 constexpr char kCommandedTorquesKey[] = "franka::commanded_torques";
 
 constexpr std::array<const char*, kArmDof> kArmJointNames = {
     "joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"};
 constexpr std::array<const char*, kArmDof> kArmActuatorNames = {
     "actuator1", "actuator2", "actuator3", "actuator4", "actuator5", "actuator6", "actuator7"};
-
-using Vector3 = Eigen::Vector3d;
-using Vector4 = Eigen::Vector4d;
-using Vector6 = Eigen::Matrix<double, 6, 1>;
-using Vector7 = Eigen::Matrix<double, kArmDof, 1>;
-using Matrix67 = Eigen::Matrix<double, 6, kArmDof>;
-using Matrix76 = Eigen::Matrix<double, kArmDof, 6>;
-using Matrix6 = Eigen::Matrix<double, 6, 6>;
-using Matrix7 = Eigen::Matrix<double, kArmDof, kArmDof>;
 
 struct RobotIds {
   int link7_body = -1;
@@ -108,6 +117,37 @@ bool normalize_quaternion(Vector4* quaternion) {
   }
   *quaternion /= norm;
   return true;
+}
+
+Vector4 home_orientation_quaternion() {
+  const Eigen::Quaterniond quaternion(HOME_ORIENT);
+  return Vector4(quaternion.w(), quaternion.x(), quaternion.y(), quaternion.z());
+}
+
+Vector7 make_pose_7d(const Vector3& position, const Vector4& orientation) {
+  Vector7 pose;
+  pose.head<3>() = position;
+  pose.tail<4>() = orientation;
+  return pose;
+}
+
+Vector4 rotate_about_local_z(const Vector4& orientation, double angle_radians) {
+  const Eigen::Quaterniond frame_orientation(
+      orientation(0), orientation(1), orientation(2), orientation(3));
+  const Eigen::Quaterniond z_rotation(
+      Eigen::AngleAxisd(angle_radians, Vector3::UnitZ()));
+  const Eigen::Quaterniond rotated = frame_orientation * z_rotation;
+  return Vector4(rotated.w(), rotated.x(), rotated.y(), rotated.z());
+}
+
+Vector4 gripper_goal_to_link7_goal(const Vector4& gripper_orientation) {
+  return rotate_about_local_z(gripper_orientation,
+                              kLink7ToGripperZRotationRadians);
+}
+
+Vector4 link7_orientation_to_gripper_orientation(const Vector4& link7_orientation) {
+  return rotate_about_local_z(link7_orientation,
+                              -kLink7ToGripperZRotationRadians);
 }
 
 Vector3 quaternion_error(const Vector4& desired, const Vector4& current) {
@@ -314,6 +354,11 @@ int main() {
 
     mujocosai::RedisClient redis(kRedisNamespace);
     redis.connect();
+    const Vector4 home_orientation = home_orientation_quaternion();
+    const Vector7 home_pose = make_pose_7d(HOME_POS, home_orientation);
+    redis.setEigen(kDesiredCartesianPositionKey, HOME_POS);
+    redis.setEigen(kDesiredCartesianOrientationKey, home_orientation);
+    redis.setEigen(kDesiredPoseKey, home_pose);
 
     Vector7 q = Vector7::Zero();
     Vector7 dq = Vector7::Zero();
@@ -325,32 +370,22 @@ int main() {
     mj_forward(model, data);
 
     Vector3 current_position;
+    Vector4 link7_orientation;
     Vector4 current_orientation;
     Matrix67 jacobian;
     Vector6 spatial_velocity;
     calculate_kinematics(model, data, ids, dq, &current_position,
-                         &current_orientation, &jacobian, &spatial_velocity);
+                         &link7_orientation, &jacobian, &spatial_velocity);
+    current_orientation =
+        link7_orientation_to_gripper_orientation(link7_orientation);
+    Vector7 current_pose = make_pose_7d(current_position, current_orientation);
 
-    Vector3 desired_position = current_position;
-    Vector4 desired_orientation = current_orientation;
-    bool valid_existing_goal = false;
-    try {
-      if (redis.exists(kDesiredPositionKey) && redis.exists(kDesiredOrientationKey)) {
-        const Eigen::MatrixXd position_raw = redis.getEigen(kDesiredPositionKey);
-        const Eigen::MatrixXd orientation_raw = redis.getEigen(kDesiredOrientationKey);
-        valid_existing_goal = copy_vector(position_raw, &desired_position) &&
-                              copy_vector(orientation_raw, &desired_orientation) &&
-                              normalize_quaternion(&desired_orientation);
-      }
-    } catch (const std::exception&) {
-      valid_existing_goal = false;
-    }
-    if (!valid_existing_goal) {
-      desired_position = current_position;
-      desired_orientation = current_orientation;
-      redis.setEigen(kDesiredPositionKey, desired_position);
-      redis.setEigen(kDesiredOrientationKey, desired_orientation);
-    }
+    Vector3 desired_position = HOME_POS;
+    Vector4 desired_gripper_orientation = home_orientation;
+    Vector4 desired_link7_orientation =
+        gripper_goal_to_link7_goal(desired_gripper_orientation);
+    Vector7 desired_pose = make_pose_7d(desired_position,
+                                         desired_gripper_orientation);
 
     const Vector7 nullspace_target = q;
     Eigen::MatrixXd q_raw;
@@ -360,16 +395,15 @@ int main() {
     redis.createNewReceiveGroup("controller_inputs");
     redis.addToReceiveGroup(kQposKey, q_raw, "controller_inputs", false);
     redis.addToReceiveGroup(kQvelKey, dq_raw, "controller_inputs", false);
-    redis.addToReceiveGroup(kDesiredPositionKey, desired_position_raw,
+    redis.addToReceiveGroup(kDesiredCartesianPositionKey, desired_position_raw,
                             "controller_inputs", false);
-    redis.addToReceiveGroup(kDesiredOrientationKey, desired_orientation_raw,
+    redis.addToReceiveGroup(kDesiredCartesianOrientationKey, desired_orientation_raw,
                             "controller_inputs", false);
 
     Vector7 commanded_torques = Vector7::Zero();
     redis.createNewSendGroup("controller_outputs");
-    redis.addToSendGroup(kCurrentPositionKey, current_position, "controller_outputs");
-    redis.addToSendGroup(kCurrentOrientationKey, current_orientation,
-                         "controller_outputs");
+    redis.addToSendGroup(kDesiredPoseKey, desired_pose, "controller_outputs");
+    redis.addToSendGroup(kCurrentPoseKey, current_pose, "controller_outputs");
     redis.addToSendGroup(kCommandedTorquesKey, commanded_torques,
                          "controller_outputs");
 
@@ -388,21 +422,30 @@ int main() {
           q = received_q;
           dq = received_dq;
           Vector3 received_position;
-          Vector4 received_orientation;
-          if (copy_vector(desired_position_raw, &received_position) &&
-              copy_vector(desired_orientation_raw, &received_orientation) &&
-              normalize_quaternion(&received_orientation)) {
+          if (copy_vector(desired_position_raw, &received_position)) {
             desired_position = received_position;
-            desired_orientation = received_orientation;
           }
+          Vector4 received_orientation;
+          if (copy_vector(desired_orientation_raw, &received_orientation)) {
+            if (normalize_quaternion(&received_orientation)) {
+              desired_gripper_orientation = received_orientation;
+              desired_link7_orientation =
+                  gripper_goal_to_link7_goal(desired_gripper_orientation);
+            }
+          }
+          desired_pose = make_pose_7d(desired_position,
+                                      desired_gripper_orientation);
 
           set_robot_state(ids, q, dq, data);
           mj_forward(model, data);
           calculate_kinematics(model, data, ids, dq, &current_position,
-                               &current_orientation, &jacobian, &spatial_velocity);
+                               &link7_orientation, &jacobian, &spatial_velocity);
+          current_orientation =
+              link7_orientation_to_gripper_orientation(link7_orientation);
+          current_pose = make_pose_7d(current_position, current_orientation);
           commanded_torques = calculate_torques(
               model, data, ids, q, dq, nullspace_target, current_position,
-              current_orientation, desired_position, desired_orientation, jacobian,
+              link7_orientation, desired_position, desired_link7_orientation, jacobian,
               spatial_velocity);
           const Vector7 simulator_bias =
               calculate_simulator_bias(model, gravity_data, ids, q);

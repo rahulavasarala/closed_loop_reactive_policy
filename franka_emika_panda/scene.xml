@@ -16,29 +16,39 @@
 
   <worldbody>
     <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <camera name="top_down_camera" pos="0.4 0 1.3" quat="1 0 0 0" fovy="45"/>
     <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
 
     <geom
-        name="table"
+        name="table_1"
         type="box"
-        pos="0.45 0 0.15"
-        size="0.25 0.25 0.15"
+        pos="0.40 0.20 0"
+        size="0.15 0.15 0.05"
         rgba="0.36 0.18 0.08 1"/>
 
-    <body name="small_black_block" pos="0.35 -0.12 0.325" quat="0.9659258 0 0 0.2588190">
-      <freejoint name="small_black_block_free_joint"/>
-      <geom name="small_black_block" type="box" size="0.025 0.025 0.025" rgba="0.03 0.03 0.03 1"/>
+     <geom
+        name="table_2"
+        type="box"
+        pos="0.40 -0.20 0"
+        size="0.15 0.15 0.05"
+        rgba="0.36 0.18 0.08 1"/>
+
+    <body name="rectangle_1" pos="0.35 -0.12 0.07" quat="0.9659258 0 0 0.2588190">
+      <freejoint name="rectangle_1_free_joint"/>
+      <geom name="rectangle_1" type="box" size="0.015 0.01 0.01" rgba="1 1 1 1"
+        mass="0.01" friction="2.0 0.01 0.001"/>
     </body>
 
-    <body name="large_black_block" pos="0.55 0.10 0.34" quat="0.9762960 0 0 -0.2164396">
-      <freejoint name="large_black_block_free_joint"/>
-      <geom name="large_black_block" type="box" size="0.04 0.04 0.04" rgba="0.03 0.03 0.03 1"/>
+    <body name="rectangle_2" pos="0.55 0.10 0.07" quat="0.9762960 0 0 -0.2164396">
+      <freejoint name="rectangle_2_free_joint"/>
+      <geom name="rectangle_2" type="box" size="0.015 0.01 0.01" rgba="1 1 1 1"
+        mass="0.01" friction="2.0 0.01 0.001"/>
     </body>
   </worldbody>
 
   <keyframe>
     <key name="scene_home"
-      qpos="0 0 0 -1.57079 0 1.57079 -0.7853 0.04 0.04 0.35 -0.12 0.325 0.9659258 0 0 0.2588190 0.55 0.10 0.34 0.9762960 0 0 -0.2164396"
+      qpos="0 0 0 -1.57079 0 1.57079 -0.7853 0.04 0.04 0.35 -0.12 0.07 0.9659258 0 0 0.2588190 0.55 0.10 0.07 0.9762960 0 0 -0.2164396"
       ctrl="0 0 0 0 0 0 0 0.04 0"/>
   </keyframe>
 </mujoco>

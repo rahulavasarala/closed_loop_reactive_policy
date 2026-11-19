@@ -1,0 +1,6 @@
+# Workspace bounds are in the robot base frame, in meters.
+workspace_min: [0.15, -0.45, 0.045]
+workspace_max: [0.70, 0.45, 0.80]
+depth_min: 0.05
+depth_max: 3.0
+num_points: 1024

@@ -17,3 +17,9 @@ dependencies:
   - glfw
   - libhiredis
   - redis-server
+  - redis-py
+  - pyyaml
+  - matplotlib
+  - av
+  - ffmpeg
+  - pytest
