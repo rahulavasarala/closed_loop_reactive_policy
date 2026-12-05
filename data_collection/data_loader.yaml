@@ -17,12 +17,12 @@ act_padding: true
 obs:
   point_cloud:
     type: POINT_CLOUD
-    dss: 2
-    obs_horizon: 3
-  rgb:
-    type: RGB
-    dss: 2
-    obs_horizon: 3
+    dss: 6
+    obs_horizon: 2
+  # rgb:
+  #   type: RGB
+  #   dss: 2
+  #   obs_horizon: 3
   # left_fingertip_force:
   #   type: TS
   #   dss: 1
@@ -33,16 +33,24 @@ obs:
   #   obs_horizon: 3
   current_pose_7d:
     type: SPATIAL
-    dss: 2
-    obs_horizon: 3
+    dss: 6
+    obs_horizon: 2
+  gripper_q:
+    type: TS
+    dss: 6 
+    obs_horizon: 2
 
 # The action sequence starts one 60 Hz tick after the final observation.
 actions:
   desired_pose_7d:
     type: SPATIAL
     dss: 2
-    action_horizon: 8
+    action_horizon: 48
   gripper_q_des:
     type: TS
     dss: 2
-    action_horizon: 8
+    action_horizon: 48
+  desired_pressure:
+    type: TS
+    dss: 2
+    action_horizon: 48
