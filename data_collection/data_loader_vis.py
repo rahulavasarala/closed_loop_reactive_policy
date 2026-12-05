@@ -48,6 +48,7 @@ class DatasetViewer:
         self._point_cloud_axes: dict[str, Any] = {}
         self.figure = plt.figure(figsize=(18, 10), constrained_layout=True)
         self.figure.canvas.mpl_connect("key_press_event", self._on_key_press)
+        self.figure.canvas.mpl_connect("scroll_event", self._on_scroll)
         self.render()
 
     def _modality_entries(
@@ -146,16 +147,15 @@ class DatasetViewer:
     def render(self) -> None:
         sample = self.dataset[self.index]
         rgb_entries = self._modality_entries(sample, "RGB")
-        depth_entries = self._modality_entries(sample, "DEPTH")
         point_cloud_entries = self._modality_entries(sample, "POINT_CLOUD")
         spatial_entries = self._modality_entries(sample, "SPATIAL")
         time_series: dict[str, list[tuple[str, Any, np.ndarray]]] = defaultdict(list)
         for section_name, name, specification, values in self._modality_entries(sample, "TS"):
             time_series[name].append((section_name, specification, values))
 
-        panel_count = len(rgb_entries) + len(depth_entries) + len(point_cloud_entries) + bool(spatial_entries) + len(time_series)
+        panel_count = len(rgb_entries) + len(point_cloud_entries) + bool(spatial_entries) + len(time_series)
         point_cloud_views = {
-            name: (axis.elev, axis.azim, axis.roll)
+            name: (axis.elev, axis.azim, axis.roll, axis.get_xlim3d(), axis.get_ylim3d(), axis.get_zlim3d())
             for name, axis in self._point_cloud_axes.items()
         }
         self._point_cloud_axes = {}
@@ -183,20 +183,11 @@ class DatasetViewer:
             axis.set_title(f"{section_name}.{name}: last frame")
             axis.axis("off")
             panel_index += 1
-        for section_name, name, specification, values in depth_entries:
-            axis = self.figure.add_subplot(grid[panel_index // columns, panel_index % columns])
-            depth_meters = self.dataset.normalizer.denormalize(
-                name, specification.modality_type, values[-1, 0]
-            )
-            image = axis.imshow(depth_meters, cmap="viridis")
-            self.figure.colorbar(image, ax=axis, fraction=0.046, pad=0.04, label="meters")
-            axis.set_title(f"{section_name}.{name}: last frame")
-            axis.axis("off")
-            panel_index += 1
         for section_name, name, _specification, values in point_cloud_entries:
             axis = self.figure.add_subplot(
                 grid[panel_index // columns, panel_index % columns], projection="3d"
             )
+            axis.mouse_init(rotate_btn=1, pan_btn=2, zoom_btn=3)
             step = max(-values.shape[0], min(self.point_cloud_step, -1))
             points = values[step]
             xyz = points[:, 3:6]
@@ -208,8 +199,11 @@ class DatasetViewer:
             axis.set_zlabel("Base Z (m)")
             axis.set_title(f"{section_name}.{name}: frame {values.shape[0] + step + 1}/{values.shape[0]} ({len(points)} points)")
             if name in point_cloud_views:
-                elev, azim, roll = point_cloud_views[name]
+                elev, azim, roll, xlim, ylim, zlim = point_cloud_views[name]
                 axis.view_init(elev=elev, azim=azim, roll=roll)
+                axis.set_xlim3d(xlim)
+                axis.set_ylim3d(ylim)
+                axis.set_zlim3d(zlim)
             self._point_cloud_axes[name] = axis
             panel_index += 1
         if spatial_entries:
@@ -222,6 +216,20 @@ class DatasetViewer:
             axis = self.figure.add_subplot(grid[panel_index // columns, panel_index % columns])
             self._draw_time_series(axis, name, time_series[name])
             panel_index += 1
+        self.figure.canvas.draw_idle()
+
+    def _on_scroll(self, event: Any) -> None:
+        axis = event.inaxes
+        if axis not in self._point_cloud_axes.values() or event.button not in ('up', 'down'):
+            return
+        scale = 0.85 if event.button == 'up' else 1.0 / 0.85
+        for getter, setter in ((axis.get_xlim3d, axis.set_xlim3d),
+                               (axis.get_ylim3d, axis.set_ylim3d),
+                               (axis.get_zlim3d, axis.set_zlim3d)):
+            low, high = getter()
+            center = (low + high) / 2
+            half = (high - low) * scale / 2
+            setter(center - half, center + half)
         self.figure.canvas.draw_idle()
 
     def _on_key_press(self, event: Any) -> None:
@@ -269,7 +277,8 @@ def parse_arguments() -> argparse.Namespace:
 def main() -> int:
     arguments = parse_arguments()
     dataset = SynchronizedEpisodeDataset(arguments.config, split=arguments.split,
-                                         point_cloud_parameters=arguments.point_cloud_parameters)
+                                         point_cloud_parameters=arguments.point_cloud_parameters,
+                                         augment_point_clouds=False)
     if not 0 <= arguments.index < len(dataset):
         raise SystemExit(f"--index must be between 0 and {len(dataset) - 1}")
     viewer = DatasetViewer(dataset, arguments.index)

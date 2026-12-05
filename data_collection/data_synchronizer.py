@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Synchronize recorder episodes onto a 60 Hz RGB-D-aligned timeline.
 
-The recorder keeps every modality in its own timestamped ``.npz`` file.  This
-tool crops an episode to the interval shared by every modality, resamples the
-low-dimensional signals at 60 Hz, and writes a compact training-ready episode.
+The recorder stores camera videos with timestamps and low-dimensional NPZ files.
+This tool aligns them and writes paired camera chunks and a 60 Hz timeline.
 """
 
 from __future__ import annotations
@@ -15,17 +14,22 @@ import shutil
 import sys
 import tempfile
 from dataclasses import dataclass
-from fractions import Fraction
 from pathlib import Path
 from typing import Iterable
+from itertools import zip_longest
 
 import numpy as np
+
+try:
+    from .video_io import VideoWriter, read_video
+except ImportError:
+    from video_io import VideoWriter, read_video
 
 
 TIMELINE_FPS = 60.0
 CAMERA_FPS = 30
-RGB_FILE = "rgb.npz"
-DEPTH_FILE = "depth.npz"
+RGB_FILE = "rgb.mp4"
+DEPTH_FILE = "depth.mp4"
 
 
 class SynchronizationError(RuntimeError):
@@ -85,27 +89,33 @@ def _load_modality(path: Path, *, camera: bool = False) -> TimedModality:
     return TimedModality(path.stem, values, timestamps, system_timestamps, capture_timestamps)
 
 
-def _load_episode(input_directory: Path) -> tuple[TimedModality, TimedModality, dict[str, TimedModality]]:
+def _load_episode(input_directory: Path) -> tuple[TimedModality, dict[str, TimedModality], dict]:
     rgb_path = input_directory / RGB_FILE
     depth_path = input_directory / DEPTH_FILE
     if not rgb_path.is_file() or not depth_path.is_file():
-        raise SynchronizationError("episode requires rgb.npz and depth.npz")
-    rgb = _load_modality(rgb_path, camera=True)
-    depth = _load_modality(depth_path, camera=True)
-    if rgb.values.shape[0] != depth.values.shape[0]:
-        raise SynchronizationError("RGB and depth frame counts do not match")
-    if rgb.values.ndim != 4 or rgb.values.shape[-1] != 3 or rgb.values.dtype != np.uint8:
-        raise SynchronizationError("RGB frames must be uint8 [N, H, W, 3]")
-    if depth.values.ndim != 3 or depth.values.dtype != np.float32:
-        raise SynchronizationError("depth frames must be float32 [N, H, W]")
-    if rgb.values.shape[1:3] != depth.values.shape[1:3]:
-        raise SynchronizationError("RGB and depth frame dimensions do not match")
-    if not np.array_equal(rgb.simulation_timestamps, depth.simulation_timestamps):
-        raise SynchronizationError("RGB and depth simulation timestamps do not match")
+        raise SynchronizationError("episode requires rgb.mp4 and depth.mp4")
+    try:
+        with np.load(input_directory / "camera_timestamps.npz", allow_pickle=False) as archive:
+            timestamps = np.asarray(archive["simulation_timestamps"], dtype=np.float64)
+            system = np.asarray(archive["system_timestamps"], dtype=np.int64)
+            capture = np.asarray(archive["capture_system_timestamps"], dtype=np.int64)
+        metadata = json.loads((input_directory / "camera_metadata.json").read_text())
+        if metadata["format_version"] != 1 or metadata["inverse_depth"] is not False:
+            raise ValueError("unsupported camera format")
+        zrange = np.asarray(metadata["depth_range"], dtype=np.float64)
+        if zrange.shape != (2,) or not np.isfinite(zrange).all() or zrange[0] >= zrange[1]:
+            raise ValueError("invalid depth range")
+        if timestamps.ndim != 1 or timestamps.size < 2 or system.shape != timestamps.shape or capture.shape != timestamps.shape:
+            raise ValueError("invalid camera timestamp lengths")
+        if not np.isfinite(timestamps).all() or np.any(np.diff(timestamps) <= 0) or metadata["frame_count"] != timestamps.size:
+            raise ValueError("invalid camera timestamps or frame count")
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+        raise SynchronizationError(f"invalid camera metadata in {input_directory}: {error}") from error
+    camera = TimedModality("camera", np.empty((len(timestamps), 0)), timestamps, system, capture)
 
     low_dimensional: dict[str, TimedModality] = {}
     for path in sorted(input_directory.glob("*.npz")):
-        if path.name in {RGB_FILE, DEPTH_FILE}:
+        if path.name == "camera_timestamps.npz":
             continue
         modality = _load_modality(path)
         if modality.name in low_dimensional:
@@ -113,7 +123,7 @@ def _load_episode(input_directory: Path) -> tuple[TimedModality, TimedModality, 
         low_dimensional[modality.name] = modality
     if not low_dimensional:
         raise SynchronizationError("episode contains no low-dimensional modalities")
-    return rgb, depth, low_dimensional
+    return camera, low_dimensional, metadata
 
 
 def _normalized_quaternions(quaternions: np.ndarray) -> np.ndarray:
@@ -178,51 +188,24 @@ def _timeline(start_time: float, end_time: float) -> np.ndarray:
     return timeline[timeline <= end_time + 1e-9]
 
 
-def _encode_rgb_mp4(frames: np.ndarray, output_path: Path) -> None:
-    try:
-        import av  # Imported lazily so loader-only users do not need PyAV at import time.
-    except ImportError as error:
-        raise SynchronizationError(
-            "PyAV is required to write rgb.mp4; install the data-collection environment"
-        ) from error
-
-    height, width = frames.shape[1:3]
-    with av.open(str(output_path), mode="w") as container:
-        stream = container.add_stream("libx264", rate=CAMERA_FPS)
-        stream.width = int(width)
-        stream.height = int(height)
-        stream.pix_fmt = "yuv420p"
-        stream.codec_context.gop_size = 2
-        stream.codec_context.max_b_frames = 0
-        stream.time_base = Fraction(1, CAMERA_FPS)
-        for frame_index, pixels in enumerate(frames):
-            frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")
-            frame.pts = frame_index
-            frame.time_base = Fraction(1, CAMERA_FPS)
-            for packet in stream.encode(frame):
-                container.mux(packet)
-        for packet in stream.encode():
-            container.mux(packet)
-
-
-def synchronize_episode(input_directory: Path, output_directory: Path) -> None:
+def synchronize_episode(input_directory: Path, output_directory: Path, chunk_size: int = 300) -> None:
     """Synchronize one recorder episode and write the training-ready output."""
-    rgb, depth, low_dimensional = _load_episode(input_directory)
-    all_modalities: Iterable[TimedModality] = (rgb, depth, *low_dimensional.values())
+    if chunk_size < 1:
+        raise SynchronizationError("chunk size must be positive")
+    camera, low_dimensional, camera_metadata = _load_episode(input_directory)
+    all_modalities: Iterable[TimedModality] = (camera, *low_dimensional.values())
     shared_start = max(modality.start_time for modality in all_modalities)
     shared_end = min(modality.end_time for modality in all_modalities)
     camera_indices = np.flatnonzero(
-        (rgb.simulation_timestamps >= shared_start)
-        & (rgb.simulation_timestamps <= shared_end)
+        (camera.simulation_timestamps >= shared_start)
+        & (camera.simulation_timestamps <= shared_end)
     )
     if camera_indices.size < 2:
         raise SynchronizationError("shared interval contains fewer than two camera frames")
 
     first_camera_index = int(camera_indices[0])
     last_camera_index = int(camera_indices[-1])
-    retained_rgb = rgb.values[first_camera_index:last_camera_index + 1]
-    retained_depth = depth.values[first_camera_index:last_camera_index + 1]
-    retained_camera_timestamps = rgb.simulation_timestamps[
+    retained_camera_timestamps = camera.simulation_timestamps[
         first_camera_index:last_camera_index + 1
     ]
     timeline = _timeline(float(retained_camera_timestamps[0]), float(retained_camera_timestamps[-1]))
@@ -249,17 +232,48 @@ def synchronize_episode(input_directory: Path, output_directory: Path) -> None:
         tempfile.mkdtemp(prefix=f".{output_directory.name}.", dir=output_directory.parent)
     )
     try:
-        _encode_rgb_mp4(retained_rgb, temporary_directory / "rgb.mp4")
-        depth_arrays = {
-            "values": retained_depth,
-            "simulation_timestamps": retained_camera_timestamps,
-            "system_timestamps": depth.system_timestamps[first_camera_index:last_camera_index + 1],
-        }
-        if depth.capture_system_timestamps is not None:
-            depth_arrays["capture_system_timestamps"] = depth.capture_system_timestamps[
-                first_camera_index:last_camera_index + 1
-            ]
-        np.savez_compressed(temporary_directory / "depth.npz", **depth_arrays)
+        chunks = []
+        rgb_writer = depth_writer = None
+        frame_count = 0
+        frame_shape = None
+        try:
+            for index, (rgb, depth) in enumerate(zip_longest(
+                read_video(input_directory / RGB_FILE), read_video(input_directory / DEPTH_FILE)
+            )):
+                if rgb is None or depth is None or rgb.shape != depth.shape:
+                    raise SynchronizationError("RGB/depth videos have inconsistent frame counts or dimensions")
+                if frame_shape is None:
+                    frame_shape = rgb.shape
+                elif rgb.shape != frame_shape:
+                    raise SynchronizationError("camera frame dimensions changed during the episode")
+                frame_count += 1
+                if index < first_camera_index or index > last_camera_index:
+                    continue
+                retained_index = index - first_camera_index
+                if retained_index % chunk_size == 0:
+                    if rgb_writer is not None:
+                        rgb_writer.close()
+                        rgb_writer = None
+                        depth_writer.close()
+                        depth_writer = None
+                    chunk_index = retained_index // chunk_size
+                    rgb_name, depth_name = f"rgb_{chunk_index:06d}.mp4", f"depth_{chunk_index:06d}.mp4"
+                    height, width = rgb.shape[:2]
+                    rgb_writer = VideoWriter(temporary_directory / rgb_name, width, height, lossless=False)
+                    depth_writer = VideoWriter(temporary_directory / depth_name, width, height, lossless=True)
+                    chunks.append({"rgb": rgb_name, "depth": depth_name, "start": retained_index, "count": 0})
+                rgb_writer.write(rgb)
+                depth_writer.write(depth)
+                chunks[-1]["count"] += 1
+        finally:
+            try:
+                if rgb_writer is not None:
+                    rgb_writer.close()
+            finally:
+                if depth_writer is not None:
+                    depth_writer.close()
+        if frame_count != len(camera.simulation_timestamps):
+            raise SynchronizationError("camera video frame count does not match timestamps")
         np.savez_compressed(temporary_directory / "timeline.npz", **timeline_arrays)
         calibration_path = input_directory / 'camera_calibration.json'
         if calibration_path.is_file():
@@ -270,8 +284,14 @@ def synchronize_episode(input_directory: Path, output_directory: Path) -> None:
                     "source_episode": input_directory.name,
                     "timeline_fps": TIMELINE_FPS,
                     "camera_fps": CAMERA_FPS,
-                    "camera_frame_count": int(retained_rgb.shape[0]),
+                    "camera_frame_count": int(len(retained_camera_timestamps)),
                     "timeline_sample_count": int(timeline.size),
+                    "format_version": 1,
+                    "depth_range": camera_metadata["depth_range"],
+                    "inverse_depth": False,
+                    "height": int(frame_shape[0]),
+                    "width": int(frame_shape[1]),
+                    "chunks": chunks,
                 },
                 indent=2,
             )
@@ -279,7 +299,7 @@ def synchronize_episode(input_directory: Path, output_directory: Path) -> None:
             encoding="utf-8",
         )
         os.replace(temporary_directory, output_directory)
-    except Exception:
+    except BaseException:
         shutil.rmtree(temporary_directory, ignore_errors=True)
         raise
 
@@ -314,6 +334,7 @@ def parse_arguments() -> argparse.Namespace:
         default=[],
         help="episode directory name below --input-root (repeatable)",
     )
+    parser.add_argument("--chunk-size", type=int, default=300, help="camera frames per video chunk (default: 300)")
     return parser.parse_args()
 
 
@@ -329,7 +350,7 @@ def main() -> int:
     failures = 0
     for episode in episodes:
         try:
-            synchronize_episode(episode, arguments.output_root / episode.name)
+            synchronize_episode(episode, arguments.output_root / episode.name, arguments.chunk_size)
             print(f"Synchronized {episode.name}")
         except (SynchronizationError, OSError, ValueError) as error:
             failures += 1

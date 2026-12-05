@@ -1,6 +1,11 @@
 # Workspace bounds are in the robot base frame, in meters.
 workspace_min: [0.15, -0.45, 0.045]
 workspace_max: [0.70, 0.45, 0.80]
-depth_min: 0.05
-depth_max: 3.0
 num_points: 1024
+
+# Training-only perturbations; the viewer and validation remain unaugmented.
+augmentation:
+  color_jitter: 0.05
+  position_noise_std_m: 0.002
+  translation_m: 0.01
+  rotation_deg: 3.0

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import signal
+import threading
 import time
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -15,10 +16,82 @@ import numpy as np
 import redis
 
 
+HOME_POSITION = np.array([0.4, 0.0, 0.5], dtype=np.float64)
 HOME_ORIENTATION = np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float64)
 BLOCK_NAMES = ("rectangle_1", "rectangle_2")
-BLOCK_HALF_EXTENTS = np.array([0.03, 0.02, 0.02], dtype=np.float64)
+BLOCK_HALF_EXTENTS = np.array([0.015, 0.01, 0.01], dtype=np.float64)
 MAX_GRIPPER_APERTURE_METERS = 0.08
+RECORDING_KEY = "data_recorder::recording"
+
+def run_gui(policy: "ExpertPolicy") -> None:
+    """Display policy telemetry in Tk's main thread while the policy runs."""
+    import tkinter as tk
+    from tkinter import ttk
+
+    root = tk.Tk()
+    root.title("Expert policy")
+    frame = ttk.Frame(root, padding=16)
+    frame.grid(sticky="nsew")
+    labels = (
+        ("status", "Status"), ("phase", "Task phase"), ("block", "Block"),
+        ("position", "Desired link7 position (m)"),
+        ("orientation", "Desired orientation (w, x, y, z)"),
+        ("opening", "Desired gripper opening (0–1)"),
+        ("pressure", "Desired force (N)"),
+        ("left_force", "Left touch force (N)"),
+        ("right_force", "Right touch force (N)"),
+    )
+    fields = {}
+    for row, (key, label) in enumerate(labels):
+        ttk.Label(frame, text=label).grid(row=row, column=0, sticky="w", padx=(0, 16), pady=4)
+        fields[key] = ttk.Label(frame, text="--")
+        fields[key].grid(row=row, column=1, sticky="w", pady=4)
+
+    errors: list[BaseException] = []
+
+    def run_policy() -> None:
+        try:
+            policy.run()
+        except BaseException as error:
+            errors.append(error)
+            policy.shutdown_requested = True
+
+    worker = threading.Thread(target=run_policy, daemon=True)
+    worker.start()
+
+    def refresh() -> None:
+        if policy.shutdown_requested:
+            root.quit()
+            return
+        snapshot = policy.gui_snapshot()
+        age = snapshot["age"]
+        fields["status"].configure(text="Waiting for simulator state" if age is None else
+                                   f"Data stale ({age:.1f} s)" if age > 1 else "Live")
+        for key in ("phase", "block"):
+            fields[key].configure(text=snapshot[key])
+        for key in ("position", "orientation"):
+            value = snapshot[key]
+            text = "--" if value is None else ", ".join(f"{n:.3f}" for n in value)
+            fields[key].configure(text=text)
+        for key in ("opening", "pressure", "left_force", "right_force"):
+            value = snapshot[key]
+            fields[key].configure(text="--" if value is None else f"{value:.3f}")
+        root.after(200, refresh)
+
+    def close() -> None:
+        policy.shutdown_requested = True
+        root.quit()
+
+    root.protocol("WM_DELETE_WINDOW", close)
+    root.after(0, refresh)
+    try:
+        root.mainloop()
+    finally:
+        policy.shutdown_requested = True
+        worker.join()
+        root.destroy()
+    if errors:
+        raise errors[0]
 
 
 @dataclass(frozen=True)
@@ -28,14 +101,20 @@ class PolicyConfig:
     rate_hz: float = 100.0
     arc_height: float = 0.08
     approach_duration_s: float = 3.0
+    start_home_duration_s: float = 3.0
+    start_home_tolerance_m: float = 0.03
+    start_home_min: tuple[float, float, float] = (0.35, -0.05, 0.45)
+    start_home_max: tuple[float, float, float] = (0.45, 0.05, 0.55)
     grasp_descend_duration_s: float = 1.5
     transport_duration_s: float = 3.0
+    return_home_duration_s: float = 3.0
     lower_duration_s: float = 0.8
     grasp_link7_height_offset: float = 0.19
     approach_above_block_height: float = 0.10
     transport_end_height: float = 0.18
     desired_pressure_n: float = 2.0
-    grasp_hold_s: float = 1
+    grasp_close_duration_s: float = 2.0
+    grasp_hold_s: float = 0.5
     release_hold_s: float = 0.1
     destination_slots: tuple[tuple[float, float, float], ...] = (
         (0.31, -0.20, 0.07),
@@ -44,12 +123,15 @@ class PolicyConfig:
 
 
 class Phase(Enum):
+    START_HOME = auto()
+    WAIT_RECORDING = auto()
     APPROACH = auto()
     DESCEND_TO_GRASP = auto()
     GRASP = auto()
     TRANSPORT = auto()
     LOWER = auto()
     RELEASE = auto()
+    RETURN_HOME = auto()
     COMPLETE = auto()
 
 
@@ -81,15 +163,33 @@ def parabolic_position(start: np.ndarray, goal: np.ndarray, progress: float, arc
 
 
 class ExpertPolicy:
-    def __init__(self, client: redis.Redis, config: PolicyConfig) -> None:
+    def __init__(self, client: redis.Redis, config: PolicyConfig, sync: bool = False) -> None:
         self.redis = client
         self.config = config
-        self.phase = Phase.APPROACH
+        self.phase = Phase.START_HOME
+        self.sync = sync
+        self.start_home_position = np.random.default_rng().uniform(
+            config.start_home_min, config.start_home_max
+        )
         self.block_index = 0
         self.phase_started_at: float | None = None
         self.trajectory: ParabolicTrajectory | None = None
         self.grasp_opening = 1.0
+        self.grasp_start_opening = 1.0
         self.shutdown_requested = False
+        self._gui_lock = threading.Lock()
+        self._gui_data: dict[str, Any] = {
+            "phase": "waiting", "block": "--", "position": None,
+            "orientation": None, "opening": None, "pressure": None,
+            "left_force": None, "right_force": None, "updated_at": None,
+        }
+
+    def gui_snapshot(self) -> dict[str, Any]:
+        with self._gui_lock:
+            snapshot = self._gui_data.copy()
+        updated_at = snapshot.pop("updated_at")
+        snapshot["age"] = None if updated_at is None else max(0.0, time.monotonic() - updated_at)
+        return snapshot
 
     @staticmethod
     def _decode(raw: str | None, expected_size: int | None = None) -> np.ndarray | None:
@@ -111,6 +211,9 @@ class ExpertPolicy:
             "sim::objects::rectangle_2::position",
             "sim::objects::rectangle_2::orientation",
             "sim::franka::simulation_time",
+            "sim::franka::left_fingertip_force",
+            "sim::franka::right_fingertip_force",
+            "sim::franka::gripper_q",
         ]
         try:
             raw = self.redis.mget(keys)
@@ -119,11 +222,20 @@ class ExpertPolicy:
             return None
         values = [
             self._decode(item, expected_size)
-            for item, expected_size in zip(raw, (7, 3, 4, 3, 4, 1))
+            for item, expected_size in zip(raw[:6], (7, 3, 4, 3, 4, 1))
         ]
         if any(value is None for value in values):
             return None
         current_pose, rect1_pos, rect1_quat, rect2_pos, rect2_quat, sim_time = values
+        left_force = self._decode(raw[6], 1)
+        right_force = self._decode(raw[7], 1)
+        gripper_opening = self._decode(raw[8], 1)
+        with self._gui_lock:
+            self._gui_data.update(
+                left_force=None if left_force is None else float(left_force[0]),
+                right_force=None if right_force is None else float(right_force[0]),
+                updated_at=time.monotonic(),
+            )
         return {
             "position": current_pose[:3],
             "objects": {
@@ -131,6 +243,7 @@ class ExpertPolicy:
                 "rectangle_2": (rect2_pos, rect2_quat),
             },
             "simulation_time": float(sim_time[0]),
+            "gripper_opening": None if gripper_opening is None else float(gripper_opening[0]),
         }
 
     def _write_command(self, position: np.ndarray, opening: float, pressure: float) -> None:
@@ -146,6 +259,11 @@ class ExpertPolicy:
                 for key, value in values.items():
                     pipeline.set(key, json.dumps(value, separators=(",", ":")))
                 pipeline.execute()
+            with self._gui_lock:
+                self._gui_data.update(position=values["sim::franka::desired_cartesian_position"],
+                                      orientation=values["sim::franka::desired_cartesian_orientation"],
+                                      opening=values["sim::franka::gripper_q_des"],
+                                      pressure=values["sim::franka::desired_pressure"])
         except redis.RedisError as error:
             print(f"Expert policy Redis write failed: {error}")
 
@@ -153,7 +271,11 @@ class ExpertPolicy:
         self.phase = phase
         self.phase_started_at = simulation_time
         self.trajectory = None
-        if phase is Phase.COMPLETE:
+        with self._gui_lock:
+            self._gui_data.update(phase=phase.name.lower().replace("_", " "),
+                                  block="complete" if phase in (Phase.RETURN_HOME, Phase.COMPLETE) else
+                                  f"{self.block_index + 1}/{len(BLOCK_NAMES)} ({BLOCK_NAMES[self.block_index]})")
+        if phase in (Phase.RETURN_HOME, Phase.COMPLETE):
             print(f"Expert policy: {phase.name.lower()}")
         else:
             print(f"Expert policy: {phase.name.lower()} (block {self.block_index + 1}/{len(BLOCK_NAMES)})")
@@ -178,7 +300,7 @@ class ExpertPolicy:
         )
 
     def _grasp_opening_for_block(self, _: np.ndarray) -> float:
-        # The rectangular prism sides are 0.06 m and 0.04 m.  Use their
+        # The rectangular prism sides are 0.03 m and 0.02 m. Use their
         # average aperture, independent of each block's randomized yaw.
         average_block_width = 2.0 * np.mean(BLOCK_HALF_EXTENTS[:2])
         return float(np.clip(average_block_width / MAX_GRIPPER_APERTURE_METERS, 0.0, 1.0))
@@ -225,7 +347,28 @@ class ExpertPolicy:
     def step(self, state: dict[str, Any]) -> None:
         simulation_time = state["simulation_time"]
         if self.phase_started_at is None:
-            self._begin_approach(state)
+            self._set_phase(Phase.START_HOME, simulation_time)
+            self._start_trajectory(state, self.start_home_position, self.config.start_home_duration_s)
+
+        if self.phase is Phase.START_HOME:
+            done = self._follow_trajectory(state, 1.0, 0.0)
+            if done and np.linalg.norm(state["position"] - self.start_home_position) <= self.config.start_home_tolerance_m:
+                if self.sync:
+                    self._set_phase(Phase.WAIT_RECORDING, simulation_time)
+                    print(f"Expert policy: waiting for {RECORDING_KEY} = true")
+                else:
+                    self._begin_approach(state)
+            return
+
+        if self.phase is Phase.WAIT_RECORDING:
+            self._write_command(self.start_home_position, 1.0, 0.0)
+            try:
+                recording = self.redis.get(RECORDING_KEY)
+            except redis.RedisError:
+                recording = None
+            if recording is not None and recording.strip().lower() in ("true", "1"):
+                self._begin_approach(state)
+            return
 
         if self.phase is Phase.APPROACH:
             if self._follow_trajectory(state, 1.0, 0.0):
@@ -241,12 +384,23 @@ class ExpertPolicy:
 
         if self.phase is Phase.DESCEND_TO_GRASP:
             if self._follow_trajectory(state, 1.0, 0.0):
+                measured_opening = state.get("gripper_opening")
+                self.grasp_start_opening = float(np.clip(
+                    1.0 if measured_opening is None else measured_opening, 0.0, 1.0
+                ))
                 self._set_phase(Phase.GRASP, simulation_time)
             return
 
         if self.phase is Phase.GRASP:
-            self._write_command(state["position"], self.grasp_opening, self.config.desired_pressure_n)
-            if self._phase_elapsed(simulation_time) >= self.config.grasp_hold_s:
+            elapsed = self._phase_elapsed(simulation_time)
+            close_duration = max(0.0, self.config.grasp_close_duration_s)
+            progress = 1.0 if close_duration == 0.0 else float(np.clip(elapsed / close_duration, 0.0, 1.0))
+            opening = self.grasp_start_opening + progress * (self.grasp_opening - self.grasp_start_opening)
+            # The simulator's force loop changes the aperture immediately, so enable
+            # it only after the timed position ramp has finished.
+            pressure = self.config.desired_pressure_n if progress >= 1.0 else 0.0
+            self._write_command(state["position"], opening, pressure)
+            if elapsed >= close_duration + max(0.0, self.config.grasp_hold_s):
                 self._set_phase(Phase.TRANSPORT, simulation_time)
                 self._start_trajectory(state, self._transport_goal(), self.config.transport_duration_s)
             return
@@ -273,14 +427,20 @@ class ExpertPolicy:
             if self._phase_elapsed(simulation_time) >= self.config.release_hold_s:
                 self.block_index += 1
                 if self.block_index >= len(BLOCK_NAMES):
-                    self._set_phase(Phase.COMPLETE, simulation_time)
-                    print("Expert policy completed both block transfers.")
+                    self._set_phase(Phase.RETURN_HOME, simulation_time)
+                    self._start_trajectory(state, HOME_POSITION, self.config.return_home_duration_s)
                 else:
                     self._begin_approach(state)
             return
 
+        if self.phase is Phase.RETURN_HOME:
+            if self._follow_trajectory(state, 1.0, 0.0):
+                self._set_phase(Phase.COMPLETE, simulation_time)
+                print("Expert policy completed both block transfers and returned home.")
+            return
+
         if self.phase is Phase.COMPLETE:
-            self._write_command(state["position"], 1.0, 0.0)
+            self._write_command(HOME_POSITION, 1.0, 0.0)
             return
 
     def run(self) -> None:
@@ -300,6 +460,8 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--redis-host", default="127.0.0.1")
     parser.add_argument("--redis-port", type=int, default=6379)
+    parser.add_argument("--gui", action="store_true", help="show the expert policy window")
+    parser.add_argument("--sync", action="store_true", help="wait at the starting pose for the recorder to start")
     parser.add_argument(
         "--reset",
         action=argparse.BooleanOptionalAction,
@@ -312,11 +474,10 @@ def parse_arguments() -> argparse.Namespace:
 def main() -> int:
     arguments = parse_arguments()
     client = redis.Redis(host=arguments.redis_host, port=arguments.redis_port, decode_responses=True)
-    policy = ExpertPolicy(client, PolicyConfig())
+    policy = ExpertPolicy(client, PolicyConfig(), sync=arguments.sync)
 
     # Override the OSC's startup home target as soon as a measured pose exists.
-    # This makes the initial commanded motion the approach to the randomized
-    # block, rather than a home-pose staging move.
+    # Hold the measured pose until the random starting trajectory begins.
     initial_state: dict[str, Any] | None = None
     state_deadline = time.monotonic() + 5.0
     while initial_state is None and time.monotonic() < state_deadline:
@@ -349,10 +510,14 @@ def main() -> int:
     signal.signal(signal.SIGINT, request_shutdown)
     signal.signal(signal.SIGTERM, request_shutdown)
     try:
-        policy.run()
+        if arguments.gui:
+            run_gui(policy)
+        else:
+            policy.run()
     finally:
         # Leave the robot holding no pressure and with an open gripper.
-        policy._write_command(np.array([0.4, 0.0, 0.3]), 1.0, 0.0)
+        policy._write_command(HOME_POSITION if policy.phase is Phase.COMPLETE else
+                              np.array([0.4, 0.0, 0.3]), 1.0, 0.0)
     return 0
 
 

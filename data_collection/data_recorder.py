@@ -6,9 +6,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import queue
 import select
 import struct
 import sys
+import tempfile
 import termios
 import time
 import tty
@@ -22,6 +24,11 @@ from typing import Any
 
 import numpy as np
 import redis
+
+try:
+    from .video_io import DEPTH_RANGE, VideoWriter, encode_depth
+except ImportError:
+    from video_io import DEPTH_RANGE, VideoWriter, encode_depth
 
 
 CAMERA_MAGIC = b"MJCSHM4\0"
@@ -48,6 +55,9 @@ LOW_DIMENSIONAL_MODALITIES = {
     "simulation_time": "sim::franka::simulation_time",
 }
 SIMULATION_TIME_KEY = LOW_DIMENSIONAL_MODALITIES["simulation_time"]
+RECORDING_KEY = "data_recorder::recording"
+RECORDING_STATUS_TTL_S = 3
+ENCODER_QUEUE_SIZE = 16
 
 
 class CameraSharedMemoryError(RuntimeError):
@@ -229,6 +239,53 @@ class RawTerminalInput:
         termios.tcsetattr(self._file_descriptor, termios.TCSADRAIN, self._attributes)
 
 
+class EpisodeEncoder:
+    """Own the video writers on a worker thread and retain only paired frames in a bounded queue."""
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+        self.frames: queue.Queue = queue.Queue(maxsize=ENCODER_QUEUE_SIZE)
+        self.stop_requested = threading.Event()
+        self.error: BaseException | None = None
+        self.timestamps: dict[str, list] = {
+            "simulation_timestamps": [], "system_timestamps": [], "capture_system_timestamps": [],
+        }
+        self.thread = threading.Thread(target=self._run, name="episode-video-encoder", daemon=True)
+        self.thread.start()
+
+    def _run(self) -> None:
+        rgb_writer = depth_writer = None
+        try:
+            while not (self.stop_requested.is_set() and self.frames.empty()):
+                try:
+                    frame, simulation_time, system_time = self.frames.get(timeout=0.05)
+                except queue.Empty:
+                    continue
+                if rgb_writer is None:
+                    height, width = frame.rgb.shape[:2]
+                    rgb_writer = VideoWriter(self.directory / "rgb.mp4", width, height, lossless=False)
+                    depth_writer = VideoWriter(self.directory / "depth.mp4", width, height, lossless=True)
+                rgb_writer.write(frame.rgb)
+                depth_writer.write(encode_depth(frame.depth_m))
+                self.timestamps["simulation_timestamps"].append(simulation_time)
+                self.timestamps["system_timestamps"].append(system_time)
+                self.timestamps["capture_system_timestamps"].append(frame.capture_system_timestamp_ns)
+        except BaseException as error:
+            self.error = error
+        finally:
+            for writer in (rgb_writer, depth_writer):
+                if writer is not None:
+                    try:
+                        writer.close()
+                    except BaseException as error:
+                        if self.error is None:
+                            self.error = error
+
+    def finish(self) -> None:
+        self.stop_requested.set()
+        self.thread.join()
+
+
 class EpisodeRecorder:
     def __init__(self, output_root: Path, redis_client: redis.Redis, camera_name: str) -> None:
         self._output_root = output_root
@@ -236,11 +293,15 @@ class EpisodeRecorder:
         self._camera_name = camera_name
         self._camera_reader: CameraSharedMemoryReader | None = None
         self._recording = False
+        self._publishes_recording_status = False
         self._last_camera_generation: int | None = None
         self._last_warning_ns = 0
         self._buffer_lock = threading.Lock()
         self._live_low_dimensional = deque(maxlen=50)
         self._live_camera = deque(maxlen=10)
+        self._encoder: EpisodeEncoder | None = None
+        self._episode_path: Path | None = None
+        self._temporary_path: Path | None = None
         self._clear_episode()
 
     def _clear_episode(self) -> None:
@@ -249,10 +310,6 @@ class EpisodeRecorder:
             name: {"values": [], "simulation_timestamps": [], "system_timestamps": []}
             for name in LOW_DIMENSIONAL_MODALITIES
         }
-        self._rgb = {"values": [], "simulation_timestamps": [], "system_timestamps": [],
-                     "capture_system_timestamps": []}
-        self._depth = {"values": [], "simulation_timestamps": [], "system_timestamps": [],
-                       "capture_system_timestamps": []}
 
     def _warn(self, message: str) -> None:
         now_ns = time.time_ns()
@@ -271,10 +328,46 @@ class EpisodeRecorder:
         return value if value.size and np.isfinite(value).all() else None
 
     def start(self) -> None:
+        if self._recording:
+            raise RuntimeError("recording is already active")
         self._clear_episode()
         self._last_camera_generation = None
+        episode_name = datetime.now(timezone.utc).strftime("episode_%Y%m%dT%H%M%S_%fZ")
+        self._output_root.mkdir(parents=True, exist_ok=True)
+        self._episode_path = self._output_root / episode_name
+        self._temporary_path = Path(tempfile.mkdtemp(prefix=f".{episode_name}.", dir=self._output_root))
+        self._encoder = EpisodeEncoder(self._temporary_path)
         self._recording = True
+        self.publish_recording_status()
         print("Recording started. Press r again to stop and save.")
+
+    def _mark_incomplete(self, reason: str) -> None:
+        if self._temporary_path is not None:
+            try:
+                (self._temporary_path / "INCOMPLETE.txt").write_text(reason + "\n", encoding="utf-8")
+            except OSError as error:
+                print(f"Could not mark incomplete episode: {error}", file=sys.stderr)
+            print(f"Incomplete episode retained at {self._temporary_path}: {reason}", file=sys.stderr)
+
+    def _abort_recording(self, reason: str) -> None:
+        self._recording = False
+        self.publish_recording_status()
+        if self._encoder is not None:
+            self._encoder.finish()
+        self._mark_incomplete(reason)
+        raise RuntimeError(reason)
+
+    def check_encoder(self) -> None:
+        if self._recording and self._encoder is not None and self._encoder.error is not None:
+            self._abort_recording(f"video encoder failed: {self._encoder.error}")
+
+    def publish_recording_status(self) -> None:
+        """Publish a short-lived status so an interrupted recorder cannot leave it true."""
+        self._publishes_recording_status = True
+        try:
+            self._redis.set(RECORDING_KEY, json.dumps(self._recording), ex=RECORDING_STATUS_TTL_S)
+        except redis.RedisError as error:
+            self._warn(f"recording status publish failed: {error}")
 
     def capture_low_dimensional(self) -> None:
         keys = list(LOW_DIMENSIONAL_MODALITIES.values())
@@ -290,6 +383,10 @@ class EpisodeRecorder:
         if any(value is None for value in decoded.values()):
             self._warn("skipping incomplete low-dimensional Redis sample")
             return
+
+        # Touch sensors publish scalars; keep each time-series sample 1-D.
+        for name in ("left_fingertip_force", "right_fingertip_force"):
+            decoded[name] = decoded[name].reshape(-1)
 
         simulation_time = float(decoded["simulation_time"].item())
         system_timestamp_ns = time.time_ns()
@@ -316,6 +413,7 @@ class EpisodeRecorder:
         return self._camera_reader
 
     def capture_camera(self) -> None:
+        self.check_encoder()
         reader = self._camera()
         if reader is None:
             return
@@ -342,11 +440,10 @@ class EpisodeRecorder:
             self._live_camera.append((simulation_time, system_timestamp_ns, frame, reader.calibration))
         if not self._recording:
             return
-        for buffer, value in ((self._rgb, frame.rgb), (self._depth, frame.depth_m)):
-            buffer["values"].append(value)
-            buffer["simulation_timestamps"].append(simulation_time)
-            buffer["system_timestamps"].append(system_timestamp_ns)
-            buffer["capture_system_timestamps"].append(frame.capture_system_timestamp_ns)
+        try:
+            self._encoder.frames.put_nowait((frame, simulation_time, system_timestamp_ns))
+        except queue.Full:
+            self._abort_recording("video encoder could not keep up: frame queue is full")
 
     @staticmethod
     def _save_modality(path: Path, buffer: dict[str, list[Any]]) -> None:
@@ -369,23 +466,52 @@ class EpisodeRecorder:
         if not self._recording:
             return None
         self._recording = False
-        episode_name = datetime.now(timezone.utc).strftime("episode_%Y%m%dT%H%M%S_%fZ")
-        episode_path = self._output_root / episode_name
-        episode_path.mkdir(parents=True, exist_ok=False)
-        for name, buffer in self._low_dimensional.items():
-            self._save_modality(episode_path / f"{name}.npz", buffer)
-        self._save_modality(episode_path / "rgb.npz", self._rgb)
-        self._save_modality(episode_path / "depth.npz", self._depth)
-        if self._camera_calibration is not None:
-            (episode_path / 'camera_calibration.json').write_text(
-                json.dumps(self._camera_calibration, indent=2) + '\n', encoding='utf-8')
+        self.publish_recording_status()
+        print("Finalizing episode; please wait...", flush=True)
+        temporary = self._temporary_path
+        episode_path = self._episode_path
+        try:
+            self._encoder.finish()
+            if self._encoder.error is not None:
+                raise RuntimeError(f"video encoder failed: {self._encoder.error}")
+            timestamps = self._encoder.timestamps
+            if not timestamps["simulation_timestamps"]:
+                raise RuntimeError("episode has no complete RGB-D camera frames")
+            if self._camera_calibration is None:
+                raise RuntimeError("episode has no camera calibration")
+            for name, buffer in self._low_dimensional.items():
+                self._save_modality(temporary / f"{name}.npz", buffer)
+            np.savez_compressed(
+                temporary / "camera_timestamps.npz",
+                **{key: np.asarray(timestamps[key]) for key in (
+                    "simulation_timestamps", "system_timestamps", "capture_system_timestamps"
+                )},
+            )
+            (temporary / "camera_calibration.json").write_text(
+                json.dumps(self._camera_calibration, indent=2) + "\n", encoding="utf-8")
+            (temporary / "camera_metadata.json").write_text(json.dumps({
+                "format_version": 1, "depth_range": list(DEPTH_RANGE),
+                "inverse_depth": False, "depth_codec": "huecodec-libx264rgb-lossless",
+                "frame_count": len(timestamps["simulation_timestamps"]),
+            }, indent=2) + "\n", encoding="utf-8")
+            os.replace(temporary, episode_path)
+        except BaseException as error:
+            self._mark_incomplete(str(error) or type(error).__name__)
+            raise
         print(f"Saved episode to {episode_path}")
         return episode_path
 
     def close(self) -> None:
-        if self._camera_reader is not None:
-            self._camera_reader.close()
-            self._camera_reader = None
+        try:
+            if self._recording:
+                self.stop_and_save()
+        finally:
+            if self._publishes_recording_status:
+                self._recording = False
+                self.publish_recording_status()
+            if self._camera_reader is not None:
+                self._camera_reader.close()
+                self._camera_reader = None
 
     def live_snapshot(self):
         """Return consistent copies of the bounded state and RGB-D histories."""
@@ -423,11 +549,14 @@ def main() -> int:
     camera_period = 1.0 / 30.0
     next_low_dimensional = time.monotonic()
     next_camera = time.monotonic()
+    recorder.publish_recording_status()
+    next_status = time.monotonic() + 1.0
 
     print("Recorder ready. Press r to start/stop an episode; Ctrl-C exits.")
     try:
         with RawTerminalInput() as keyboard:
             while True:
+                recorder.check_encoder()
                 key = keyboard.read_key()
                 if key is not None and key.lower() == "r":
                     if recorder.recording:
@@ -436,6 +565,9 @@ def main() -> int:
                         recorder.start()
 
                 now = time.monotonic()
+                if now >= next_status:
+                    recorder.publish_recording_status()
+                    next_status = now + 1.0
                 if now >= next_low_dimensional:
                     recorder.capture_low_dimensional()
                     next_low_dimensional = now + low_dimensional_period
@@ -446,6 +578,10 @@ def main() -> int:
     except KeyboardInterrupt:
         if recorder.recording:
             recorder.stop_and_save()
+    except Exception as error:
+        if recorder.recording:
+            recorder._abort_recording(f"recording failed: {error}")
+        raise
     finally:
         recorder.close()
     return 0

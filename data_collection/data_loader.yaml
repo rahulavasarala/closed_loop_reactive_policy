@@ -15,18 +15,14 @@ act_padding: true
 # dss is a stride in the synchronized 60 Hz timeline.  SPATIAL values use
 # [x, y, z, qw, qx, qy, qz]; TS values are arbitrary low-dimensional vectors.
 obs:
-  # point_cloud:
-  #   type: POINT_CLOUD
-  #   dss: 2
-  #   obs_horizon: 3
+  point_cloud:
+    type: POINT_CLOUD
+    dss: 2
+    obs_horizon: 3
   rgb:
     type: RGB
     dss: 2
     obs_horizon: 3
-  # depth:
-  #   type: DEPTH
-  #   dss: 2
-  #   obs_horizon: 3
   # left_fingertip_force:
   #   type: TS
   #   dss: 1
@@ -37,7 +33,7 @@ obs:
   #   obs_horizon: 3
   current_pose_7d:
     type: SPATIAL
-    dss: 1
+    dss: 2
     obs_horizon: 3
 
 # The action sequence starts one 60 Hz tick after the final observation.

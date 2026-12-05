@@ -1,3 +1,5 @@
 {
-    "cmake.sourceDirectory": "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/simulation"
+    "cmake.sourceDirectory": "/Users/rahulavasarala/Desktop/closed_loop_reactive_policy/simulation",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

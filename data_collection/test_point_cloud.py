@@ -2,19 +2,46 @@
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import av
 import numpy as np
 import yaml
 
-from data_collection.create_point_cloud import create_point_cloud
+from data_collection.create_point_cloud import augment_point_cloud, create_point_cloud
+import torch
 from data_collection.data_loader import DatasetConfigurationError, SynchronizedEpisodeDataset
 from data_collection.data_synchronizer import synchronize_episode
+from data_collection.video_io import VideoWriter, encode_depth
+
+
+def write_video_pair(directory, colors, depths, *, chunk=False):
+    height, width = depths.shape[1:]
+    rgb_name = 'rgb_000000.mp4' if chunk else 'rgb.mp4'
+    depth_name = 'depth_000000.mp4' if chunk else 'depth.mp4'
+    rgb = VideoWriter(directory / rgb_name, width, height, lossless=False)
+    depth = VideoWriter(directory / depth_name, width, height, lossless=True)
+    try:
+        for color, distance in zip(colors, depths):
+            rgb.write(color)
+            depth.write(encode_depth(distance))
+    finally:
+        rgb.close()
+        depth.close()
+    if chunk:
+        (directory / 'metadata.json').write_text(json.dumps({
+            'format_version': 1, 'inverse_depth': False, 'depth_range': [.05, 3.],
+            'height': height, 'width': width,
+            'camera_frame_count': len(colors),
+            'chunks': [{'rgb': rgb_name, 'depth': depth_name, 'start': 0, 'count': len(colors)}],
+        }))
+    else:
+        (directory / 'camera_metadata.json').write_text(json.dumps({
+            'format_version': 1, 'inverse_depth': False, 'depth_range': [.05, 3.], 'frame_count': len(colors),
+        }))
 
 
 class PointCloudTest(unittest.TestCase):
@@ -26,7 +53,8 @@ class PointCloudTest(unittest.TestCase):
                             'camera_axes': 'mujoco', 'pixel_origin': 'top_left',
                             'depth_type': 'camera_z_meters'}
         self.params = {'workspace_min': [-2., -2., -2.], 'workspace_max': [2., 2., 2.],
-                       'depth_min': .1, 'depth_max': 4., 'num_points': 4}
+                       'num_points': 4, 'augmentation': {'color_jitter': 0., 'position_noise_std_m': 0.,
+                                                           'translation_m': 0., 'rotation_deg': 0.}}
 
     def test_backprojection_order_crop_and_determinism(self):
         rgb = np.zeros((2, 2, 3), dtype=np.uint8)
@@ -40,20 +68,44 @@ class PointCloudTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no valid points'):
             create_point_cloud(rgb, depth, self.calibration, self.params)
 
+    def test_transform_rotation_and_saturated_depth(self):
+        rgb = np.array([[[255, 0, 0], [0, 255, 0]]], dtype=np.uint8)
+        depth = np.array([[1., 3.]], dtype=np.float32)
+        self.calibration.update(width=2, height=1, fx=1., fy=1., cx=0., cy=0.,
+                                camera_to_base=[[0, -1, 0, 1], [1, 0, 0, 2],
+                                                [0, 0, 1, 3], [0, 0, 0, 1]])
+        self.params.update(workspace_min=[.9, 1.9, 1.9], workspace_max=[1.1, 2.1, 2.1])
+        actual = create_point_cloud(rgb, depth, self.calibration, self.params, depth_range=(.05, 3.))
+        np.testing.assert_allclose(actual, np.tile([1, 0, 0, 1, 2, 2], (4, 1)))
+        with self.assertRaisesRegex(ValueError, 'no valid points'):
+            create_point_cloud(rgb, np.full_like(depth, 3.), self.calibration, self.params, depth_range=(.05, 3.))
+
+    def test_training_augmentation_reproducible_and_temporally_consistent(self):
+        cloud = np.tile(np.array([[.5, .5, .5, .1, .2, .3], [.3, .4, .5, .4, .2, .3]], np.float32), (2, 1, 1))
+        self.params['augmentation'] = {'color_jitter': .05, 'position_noise_std_m': 0.,
+                                       'translation_m': .01, 'rotation_deg': 3.}
+        torch.manual_seed(42)
+        a = augment_point_cloud(cloud, self.params)
+        torch.manual_seed(42)
+        b = augment_point_cloud(cloud, self.params)
+        np.testing.assert_array_equal(a, b)
+        np.testing.assert_allclose(a[0], a[1])
+        self.assertFalse(np.allclose(a, cloud))
+        self.assertLessEqual(np.max(np.abs(a[..., :3] - cloud[..., :3])), .050001)
+        np.testing.assert_allclose(np.linalg.norm(a[0, 0, 3:] - a[0, 1, 3:]),
+                                   np.linalg.norm(cloud[0, 0, 3:] - cloud[0, 1, 3:]), atol=1e-6)
+        self.params['augmentation']['position_noise_std_m'] = .002
+        torch.manual_seed(42)
+        c = augment_point_cloud(cloud, self.params)
+        self.assertFalse(np.array_equal(c[0, :, 3:], c[1, :, 3:]))
+
     def test_loader_windows_and_legacy_rejection(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             episode = root / 'episodes' / 'episode_1'
             episode.mkdir(parents=True)
-            with av.open(str(episode / 'rgb.mp4'), 'w') as container:
-                stream = container.add_stream('libx264', rate=30)
-                stream.width = stream.height = 2
-                stream.pix_fmt = 'yuv420p'
-                for value in (40, 200):
-                    frame = av.VideoFrame.from_ndarray(np.full((2, 2, 3), value, np.uint8), format='rgb24')
-                    for packet in stream.encode(frame): container.mux(packet)
-                for packet in stream.encode(): container.mux(packet)
-            np.savez(episode / 'depth.npz', values=np.ones((2, 2, 2), np.float32))
+            write_video_pair(episode, np.stack([np.full((2, 2, 3), n, np.uint8) for n in (40, 200)]),
+                             np.ones((2, 2, 2), np.float32), chunk=True)
             np.savez(episode / 'timeline.npz', simulation_timestamps=np.arange(4)/60,
                      camera_frame_indices=np.array([0, 0, 1, 1]), camera_simulation_timestamps=np.array([0., 2/60]),
                      desired_pose=np.ones((4, 1), np.float32))
@@ -67,6 +119,25 @@ class PointCloudTest(unittest.TestCase):
             cloud = ds[2]['obs']['point_cloud'].numpy()
             self.assertEqual(cloud.shape, (2, 4, 6))
             self.assertGreater(cloud[1, :, :3].mean(), cloud[0, :, :3].mean())
+            shutil.copytree(episode, episode.parent / 'episode_2')
+            config['train_ratio'] = .5
+            (root / 'loader.yaml').write_text(yaml.safe_dump(config))
+            self.params['augmentation']['translation_m'] = .01
+            (root / 'params.yaml').write_text(yaml.safe_dump(self.params))
+            train = SynchronizedEpisodeDataset(root / 'loader.yaml', point_cloud_parameters=root / 'params.yaml')
+            viewer = SynchronizedEpisodeDataset(root / 'loader.yaml', point_cloud_parameters=root / 'params.yaml',
+                                                augment_point_clouds=False)
+            validation = SynchronizedEpisodeDataset(root / 'loader.yaml', split='validation',
+                                                    point_cloud_parameters=root / 'params.yaml')
+            torch.manual_seed(10)
+            augmented = train[0]['obs']['point_cloud'].numpy()
+            torch.manual_seed(10)
+            np.testing.assert_array_equal(augmented, train[0]['obs']['point_cloud'].numpy())
+            unaugmented = viewer[0]['obs']['point_cloud'].numpy()
+            self.assertFalse(np.array_equal(augmented, unaugmented))
+            np.testing.assert_array_equal(validation[0]['obs']['point_cloud'].numpy(), unaugmented)
+            config['train_ratio'] = 1.
+            (root / 'loader.yaml').write_text(yaml.safe_dump(config))
             (episode / 'camera_calibration.json').unlink()
             with self.assertRaisesRegex(DatasetConfigurationError, 'requires recorded fixed-camera calibration'):
                 SynchronizedEpisodeDataset(root / 'loader.yaml', point_cloud_parameters=root / 'params.yaml')
@@ -78,12 +149,11 @@ class PointCloudTest(unittest.TestCase):
             raw.mkdir()
             timestamps = np.arange(3, dtype=np.float64) / 30
             common = {'simulation_timestamps': timestamps, 'system_timestamps': np.arange(3, dtype=np.int64)}
-            np.savez(raw / 'rgb.npz', values=np.zeros((3, 2, 2, 3), np.uint8), **common)
-            np.savez(raw / 'depth.npz', values=np.ones((3, 2, 2), np.float32), **common)
+            write_video_pair(raw, np.zeros((3, 2, 2, 3), np.uint8), np.ones((3, 2, 2), np.float32))
+            np.savez(raw / 'camera_timestamps.npz', **common, capture_system_timestamps=np.arange(3))
             np.savez(raw / 'state.npz', values=np.zeros((3, 1), np.float32), **common)
             (raw / 'camera_calibration.json').write_text(json.dumps(self.calibration))
-            with patch('data_collection.data_synchronizer._encode_rgb_mp4'):
-                synchronize_episode(raw, root / 'synchronized')
+            synchronize_episode(raw, root / 'synchronized')
             copied = json.loads((root / 'synchronized/camera_calibration.json').read_text())
             self.assertEqual(copied, self.calibration)
 
@@ -94,15 +164,8 @@ class PointCloudTest(unittest.TestCase):
             episode.mkdir(parents=True)
             self.calibration.update(width=32, height=32, fx=20., fy=20., cx=15.5, cy=15.5)
             (episode / 'camera_calibration.json').write_text(json.dumps(self.calibration))
-            with av.open(str(episode / 'rgb.mp4'), 'w') as container:
-                stream = container.add_stream('libx264', rate=30)
-                stream.width = stream.height = 32
-                stream.pix_fmt = 'yuv420p'
-                for value in (40, 80, 120, 160):
-                    frame = av.VideoFrame.from_ndarray(np.full((32, 32, 3), value, np.uint8), format='rgb24')
-                    for packet in stream.encode(frame): container.mux(packet)
-                for packet in stream.encode(): container.mux(packet)
-            np.savez(episode / 'depth.npz', values=np.ones((4, 32, 32), np.float32))
+            write_video_pair(episode, np.stack([np.full((32, 32, 3), n, np.uint8) for n in (40, 80, 120, 160)]),
+                             np.ones((4, 32, 32), np.float32), chunk=True)
             poses = np.tile(np.array([.4, 0., .5, 1., 0., 0., 0.], np.float32), (8, 1))
             np.savez(episode / 'timeline.npz', simulation_timestamps=np.arange(8)/60,
                      camera_frame_indices=np.repeat(np.arange(4), 2), camera_simulation_timestamps=np.arange(4)/30,
@@ -131,13 +194,15 @@ class PointCloudTest(unittest.TestCase):
             sys.path.insert(0, str(repo / 'training'))
             from inference_common import checkpoint_digest, load_models, pack_message, unpack_message
             from inference_server import predict
-            from inference_runner import decode_step, validate_settings
+            from inference_runner import decode_increment, validate_settings
             checkpoint, at, policy = load_models(root / 'run/checkpoints/latest.ckpt')
             policy.inference_steps = 2
             dataset = SynchronizedEpisodeDataset(root / 'loader.yaml', point_cloud_parameters=root / 'params.yaml')
             np.testing.assert_allclose(dataset[0]['actions']['gripper_q_des'][:, 0].numpy(),
                                        np.array([1, 3, 5, 7, 7, 7, 7, 7]) / 7, atol=1e-6)
             observations = {key: value.numpy() for key, value in dataset[0]['obs'].items()}
+            observations['latent_prefix'] = np.zeros((1, at.n_embed), dtype=np.float32)
+            observations['prefix_times'] = np.array([1.])
             metadata = {'request_id': 17, 'anchor_time': 1.}
             request, observations = unpack_message(pack_message(metadata, observations))
             response, prediction = predict(checkpoint, policy, 'cpu', request, observations)
@@ -145,13 +210,11 @@ class PointCloudTest(unittest.TestCase):
             self.assertEqual(prediction['latent'].shape, (2, 16))
             np.testing.assert_allclose(np.diff(prediction['action_times']), 1/30)
             state = {'left_fingertip_force': np.zeros(3), 'right_fingertip_force': np.ones(3)}
-            pose, grip = decode_step(checkpoint, at, prediction['latent'], prediction['action_times'], 0,
-                                     [(1., 0, state)], 1.)
+            pose, grip, _ = decode_increment(checkpoint, at, prediction['latent'][0], state, None)
             self.assertEqual(pose.shape, (7,))
             self.assertTrue(np.isfinite(grip))
             state_changed = {'left_fingertip_force': np.ones(3) * 5, 'right_fingertip_force': np.ones(3)}
-            pose_changed, _ = decode_step(checkpoint, at, prediction['latent'], prediction['action_times'], 0,
-                                          [(1., 0, state_changed)], 1.)
+            pose_changed, _, _ = decode_increment(checkpoint, at, prediction['latent'][0], state_changed, None)
             self.assertGreater(np.linalg.norm(pose_changed - pose), 1e-7)
             import zmq
             endpoint = f'ipc://{root / "inference.sock"}'
@@ -185,8 +248,9 @@ class PointCloudTest(unittest.TestCase):
                 server.terminate()
                 server.wait(timeout=10)
                 server.stderr.close()
-            validate_settings({'action_hz': 30, 'planner_hz': 10, 'num_actions_to_execute': 3,
-                               'control_hz': 120, 'state_max_age_seconds': .2,
+            validate_settings({'action_hz': 30, 'planner_hz': 7.5, 'num_actions_to_execute': 4,
+                               'fast_decoder_hz': 30, 'inpaint_latents': 1,
+                               'control_hz': 500, 'state_max_age_seconds': .2,
                                'camera_max_age_seconds': .3, 'request_timeout_seconds': 2}, checkpoint)
             result = subprocess.run(cmd + ['resume=true', 'diffusion.epochs=2'], cwd=repo, env=env,
                                     text=True, capture_output=True, timeout=90)

@@ -53,11 +53,11 @@ constexpr double kPi = 3.14159265358979323846;
 
 // Desired-pressure force-loop hyperparameters. The position correction and
 // aperture command are normalized: 0.0 is closed and 1.0 is fully open.
-constexpr double kForcePidKp = 0.08;
-constexpr double kForcePidKi = 0.20;
-constexpr double kForcePidKd = 0.00002;
+constexpr double kForcePidKp = 0.005;
+constexpr double kForcePidKi = 0.08;
+constexpr double kForcePidKd = 0.0;
 constexpr double kForcePositionDeltaX = 0.25;
-constexpr double kForceIntegralLimit = 2.0;
+constexpr double kForceIntegralLimit = 3.0;
 constexpr double kForceIntegralResetOpenThreshold = 0.05;
 constexpr double kForcePressureTolerance = 0.05;
 constexpr double kForceSaturationEpsilon = 1e-6;
@@ -111,8 +111,8 @@ double previous_mouse_y = 0.0;
 mujocosai::RedisClient redis_client(kRedisNamespace);
 VectorXd q = VectorXd::Zero(kArmDof);
 VectorXd dq = VectorXd::Zero(kArmDof);
-Vector3d fingertip_force = Vector3d::Zero();
-Vector3d right_fingertip_force = Vector3d::Zero();
+double fingertip_force = 0.0;
+double right_fingertip_force = 0.0;
 Vector3d rectangle_1_position = Vector3d::Zero();
 Vector4d rectangle_1_orientation = Vector4d::Zero();
 Vector3d rectangle_2_position = Vector3d::Zero();
@@ -208,10 +208,9 @@ void update_state() {
   }
   const int left_sensor_address = model->sensor_adr[left_force_sensor_id];
   const int right_sensor_address = model->sensor_adr[right_force_sensor_id];
+  fingertip_force = simulation_data->sensordata[left_sensor_address];
+  right_fingertip_force = simulation_data->sensordata[right_sensor_address];
   for (int index = 0; index < 3; ++index) {
-    fingertip_force(index) = simulation_data->sensordata[left_sensor_address + index];
-    right_fingertip_force(index) =
-        simulation_data->sensordata[right_sensor_address + index];
     rectangle_1_position(index) =
         simulation_data->xpos[3 * rectangle_1_body_id + index];
     rectangle_2_position(index) =
@@ -322,7 +321,7 @@ double force_controlled_gripper_opening() {
     pressure_integral = 0.0;
   }
   const double measured_pressure =
-      std::max(fingertip_force.norm(), right_fingertip_force.norm());
+      std::max(fingertip_force, right_fingertip_force);
   const double raw_pressure_error = requested_pressure - measured_pressure;
   const double pressure_error =
       std::abs(raw_pressure_error) <= kForcePressureTolerance

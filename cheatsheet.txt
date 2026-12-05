@@ -1,0 +1,34 @@
+Run these commands from the project root with the project dependencies installed
+and the cl-rdp environment activated (conda activate cl-rdp).
+
+1. Building the simulation and controller
+   cmake -S simulation -B build
+   cmake --build build --parallel
+
+2. Running the simulation and controller
+   Start Redis, the simulator, and the controller in separate terminals, in order:
+   redis-server
+   ./build/panda_simulation
+   ./build/panda_controller
+
+3. Running the ground truth policy
+   With the simulator and controller running, use a separate terminal:
+   python high_level_controller/markovian_expert.py --gui
+   The window shows the task phase, commands and fingertip sensor forces.
+   Omit --gui to run without the dashboard.
+   Add --sync to wait at the randomized starting pose until recording starts.
+
+4. Running the data collection
+   With the simulator and controller running, use a separate terminal:
+   python data_collection/data_recorder.py
+   Press r to start and stop recording; Ctrl-C exits. Start the policy after
+   recording begins if you want to capture the complete demonstration.
+   Synchronize the recorded episodes for the default training dataset:
+   python data_collection/data_synchronizer.py --input-root datasets/markovian_expert --output-root datasets/expert_sync
+   Add --chunk-size 300 to choose the number of camera frames per video chunk.
+   View synchronized data, including the unaugmented point cloud:
+   python -m data_collection.data_loader_vis
+
+5. Running the training of RDP
+   python training/train_diffusion_policy_rdp.py
+   The default configuration uses cuda:0. To use CPU, append device=cpu.
