@@ -2,7 +2,7 @@
 # episode folders below synchronized_root are discovered automatically, shuffled
 # reproducibly with split_seed, and split by train_ratio. Set train_ratio to
 # 1.0 to use every episode for training and leave validation empty.
-synchronized_root: ../datasets/expert_sync
+synchronized_root: ../datasets/la_finale_sync
 normalization_path: normalization.npz
 split_seed: 42
 train_ratio: 1.0
@@ -15,10 +15,18 @@ act_padding: true
 # dss is a stride in the synchronized 60 Hz timeline.  SPATIAL values use
 # [x, y, z, qw, qx, qy, qz]; TS values are arbitrary low-dimensional vectors.
 obs:
-  point_cloud:
-    type: POINT_CLOUD
+  rectangle_1_position:
+    type: TS
     dss: 6
     obs_horizon: 2
+  rectangle_2_position:
+    type: TS
+    dss: 6
+    obs_horizon: 2
+  # point_cloud:
+  #   type: POINT_CLOUD
+  #   dss: 6
+  #   obs_horizon: 2
   # rgb:
   #   type: RGB
   #   dss: 2

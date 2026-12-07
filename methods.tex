@@ -1,0 +1,210 @@
+% Section fragment: include with \input{methods} in the research report.
+% The parent document determines the section number.
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Task and simulation environment}
+
+We studied contact-rich pick-and-place in a MuJoCo simulation of a Franka
+Panda arm with a parallel-jaw gripper. The repository identifies the robot
+model as Panda; the model file does not establish a separate FR3
+identification. Each fingertip has a simulated scalar touch sensor. Although
+we use the project term \emph{pressure}, these sensor readings and their
+targets are forces measured in newtons, not force per unit area.
+
+The scene contains two plates and two rectangular blocks, each measuring
+$30\times 20\times 20\,\mathrm{mm}$. At reset, the blocks are placed at
+random positions in separate halves of the source plate, with randomized
+in-plane orientations. The objective is to move both blocks to designated
+positions on the destination plate while following a desired gripping-force
+profile. The two destination centers are $(0.31,-0.20)$ and
+$(0.49,-0.20)\,\mathrm{m}$ in the simulation frame. Their placement is
+evaluated using horizontal distance to the centers with a $0.05\,\mathrm{m}$
+tolerance. Before a trial, the robot is reset and moved to a randomized home
+position; its Cartesian coordinates are sampled from $[0.35,0.45]$,
+$[-0.05,0.05]$, and $[0.45,0.55]\,\mathrm{m}$, respectively. The robot
+settles at home before the task begins.
+
+\subsection{Problem formulation}
+
+We model the task as a partially observable Markov decision process. The
+simulator state includes the robot configuration and velocity, block poses,
+contact dynamics, and other physical variables. The controller does not
+observe this full state. Its available measurements include end-effector
+position and orientation, gripper opening, the two fingertip force readings,
+and the positions of the two blocks. In the position-only model, the block
+orientations are excluded from the policy input, as are camera images. The
+rectangular blocks therefore present different contact geometry as their yaw
+changes, even at a fixed observed center position. The controller must use
+its learned behavior and tactile feedback to respond to that hidden geometry.
+
+A high-level action specifies a desired end-effector pose, gripper opening,
+and desired gripping force. The desired force is a reference for tracking; it
+is distinct from the force measured at the fingertips. The low-level
+controller executes pose and gripper commands in the simulator. Previous
+observations and a recurrent decoder state provide temporal context for the
+partially observed problem.
+
+\subsection{Expert demonstrations and data representation}
+
+A scripted Markovian expert provides the demonstrations and a baseline for
+pressure trials. It uses simulator object positions to select and approach a
+block, descends to grasp it, closes the fingers, transports the block, lowers
+and releases it at a destination, and repeats for the other block. The expert
+then returns home. Its trajectories interpolate between geometric waypoints,
+with phase transitions based on timing and position tolerances. During grasping
+it closes over $1.75\,\mathrm{s}$ and sets the desired force to
+$2\,\mathrm{N}$ after closing, maintaining that reference during transport
+and lowering. The expert uses a fixed grasp-opening estimate based on the
+average block footprint, independent of the randomized block yaw. Thus the
+expert itself is not a learned force controller, and the exclusion of block
+orientation describes the learned policy input rather than a claim that the
+expert has no geometric prior.
+
+Each recorded demonstration is organized as a timestamped episode. Robot
+state, desired commands, object positions, and the left and right fingertip
+forces are synchronized on a common timeline. The synchronization pipeline
+also supports RGB and depth data, but the position-only training configuration
+uses no visual input. Episodes are split by episode into training and
+validation sets with a 90/10 ratio and a fixed split seed of 42. Min--max
+normalization is fitted on training episodes and reused for validation and
+inference. This avoids estimating normalization statistics from the
+validation episodes.
+
+For the position-only configuration, the slow policy receives two samples
+each of the two block positions, the current seven-dimensional robot pose,
+and gripper opening, with observation samples six timeline ticks apart. It
+predicts a 48-step action horizon containing desired pose, gripper opening,
+and desired force, sampled every two ticks of the synchronized 60 Hz
+timeline. The fast decoder additionally receives the two current fingertip
+force readings. This representation preserves a common action and sensor
+schema across imitation training, PPO fine-tuning, and evaluation.
+
+\subsection{Reactive diffusion policy}
+
+Our starting point is the slow--fast Reactive Diffusion Policy (RDP) of Xue
+et al.\footnote{H. Xue et al., ``Reactive Diffusion Policy: Slow-Fast
+Visual-Tactile Policy Learning for Contact-Rich Manipulation,'' Robotics:
+Science and Systems, 2025; arXiv:2503.02881.} RDP separates trajectory
+planning from rapid feedback: a diffusion model predicts a sequence of latent
+actions, and a reactive decoder converts those latents into motor commands
+using current tactile measurements. In this project, the slow policy is
+conditioned on the position-only observations described above, rather than a
+visual encoder.
+
+The action tokenizer compresses a demonstrated 48-step action sequence into
+eight latent vectors of dimension 16. Its encoder produces a latent
+representation from action segments, while its recurrent GRU decoder combines
+the latent with fingertip force readings to reconstruct actions. The
+tokenizer is trained to reconstruct the demonstrated actions with a small
+latent regularization term. A conditional diffusion model is then trained on
+those latent action sequences. At inference, the diffusion planner generates
+latents from the recent observation history and the decoder produces pose,
+gripper, and force-reference predictions from the selected latent and live
+force readings. Overlapping latent prefixes can be inpainted to maintain
+continuity across replanning. The configured planner rate is 1.25 Hz, the
+reactive decoder and action rate are 30 Hz, and the underlying controller
+rate is 500 Hz; 24 actions are executed per planning cycle.
+
+\subsection{Closed-loop RDP and force-tracking reward}
+
+Closed-loop RDP (CL-RDP) starts from the imitation-trained RDP and fine-tunes
+its reactive gripper behavior with proximal policy optimization (PPO). The
+imitation-trained decoder predicts the desired force at each decoder tick;
+this prediction supplies the force reference for PPO. Let $p_t^d$ be that
+pre-action prediction and let
+$p_{t+1}=\max(p_{t+1}^{L},p_{t+1}^{R})$ be the larger of the next left and
+right fingertip readings. The tracking component is
+\begin{equation}
+ r_{\mathrm{track},t} =
+ \exp\!\left(-\frac{(p_{t+1}-p_t^d)^2}{2\sigma^2}\right),
+ \qquad \sigma=0.2\,\mathrm{N}.
+ \label{eq:force-reward}
+\end{equation}
+It reaches 1 at the target and falls sharply toward zero as the force error
+grows. The same expression applies when the predicted target is zero.
+
+To discourage losing contact during transport, the configured reward also
+adds $-5$ when the maximum force goes from above $0.1\,\mathrm{N}$ to
+exactly zero on the next observed step, provided the pre-action robot
+position is outside both destination circles of radius $0.05\,\mathrm{m}$.
+The total reward is the sum of this penalty and
+Eq.~\ref{eq:force-reward}. The destination exemption permits release. This
+is a geometric contact-loss heuristic, not a direct measurement or proof of
+an object drop, and it does not reset the episode. Force tracking is expressed
+using sensor readings and a policy-produced reference, so it can be adapted
+to other tasks with compatible force sensing and targets; the force scale,
+contact threshold, penalty, and destination geometry require task-specific
+selection. No separate smoothness reward is used in the recorded reward
+configuration.
+
+\subsection{PPO fine-tuning and recurrent control}
+
+The PPO implementation uses RSL-RL with a custom simulator rollout and
+recurrent-decoder adapter. The actor is initialized from the pretrained RDP
+GRU and output head, but PPO samples only the gripper-opening component. A
+fixed Gaussian exploration standard deviation of 0.03 is used in normalized
+action space. A separate frozen copy of the original decoder produces the
+pose command and desired-force reference; the fine-tuned decoder supplies the
+gripper command. Both decoders receive the same planned latent and tactile
+input, while maintaining their own recurrent hidden states. Consequently,
+updates to the fine-tuned GRU cannot alter the pose or pressure predictions
+used by the controller. Command increments are bounded during PPO rollouts:
+position by $0.01\,\mathrm{m}$, normalized gripper opening by 0.05, and
+orientation by $0.1\,\mathrm{rad}$ per decoder step.
+
+At each decoder step, the actor processes the current latent and normalized
+fingertip readings; a critic also receives the preceding commanded position
+and gripper opening. A transition is recorded only if the maximum measured
+fingertip force at its start is strictly greater than $0.1\,\mathrm{N}$.
+The resulting next observation and reward are retained even if contact is
+lost at that next step. Outside contact, the episode and recurrent updates
+continue, but those transitions are excluded from PPO. Contact bouts are
+separate terminal segments, avoiding return propagation across omitted
+non-contact periods. Recurrent hidden states are saved with transitions so
+that training sequences can begin with the state encountered during rollout.
+This filtering focuses updates on contact control, but it also means that
+non-contact actions receive no direct training reward.
+
+The recorded training configuration uses 10 attempts per iteration and 20
+iterations, for 200 attempted episodes. Episodes end on task success or after
+15 seconds of simulation time following homing. Contact transitions from
+successful and timed-out attempts are retained, whereas interrupted attempts
+are discarded. PPO uses a learning rate of $3\times10^{-5}$, clipping
+parameter 0.2, discount factor 0.99, generalized-advantage parameter 0.95,
+four optimization epochs, and recurrent training chunks of up to 32 steps.
+If no eligible transitions are collected, the update is skipped. Checkpoints
+are written every five iterations, corresponding to 50 attempts at the
+default batch size. The saved iteration logs identify the Gaussian tracking
+reward with the $-5$ contact-loss penalty; the logs also record interrupted
+attempts, so 200 attempts should not be interpreted as 200 retained episodes.
+
+\subsection{Pressure-trial protocol}
+
+We collected pressure traces for three controller conditions: the scripted
+expert, the original RDP checkpoint, and the PPO-fine-tuned checkpoint at
+iteration 20. The repository contains 15 recorded trial files for each
+condition. For the original RDP, one reactive decoder produces all action
+components. For the PPO condition, the inference runner recognizes the
+fine-tuning metadata and uses the saved frozen decoder for pose and desired
+force and the fine-tuned decoder for gripper opening. The diffusion planner
+and fast decoder run during evaluation; gripper exploration noise is not
+sampled by the evaluation decoder, although diffusion planning remains
+stochastic. The server and runner verify that they use the same checkpoint.
+
+Each trial starts after reset and randomized homing. Learned-policy trials
+end when the two blocks satisfy the destination criterion or at the
+15-second timeout. Expert trials follow the expert's own phase-based
+completion procedure; they should not be assumed to share that timeout.
+During a trial, a separate recorder samples the latest simulator telemetry at
+approximately 60 Hz wall-clock time. Each CSV stores simulation and wall
+clock time, left and right fingertip force, their maximum, the commanded
+desired force, and, for inference, the decoder's predicted force reference
+along with its age and freshness. The commanded and predicted references are
+separate fields and should not be treated as interchangeable without checking
+the controller condition and freshness. A companion JSON file records the
+trial and attempt identifiers, controller, checkpoint path and digest when
+applicable, outcome, timestamps, sample count, completeness, and any
+recording error. These files provide the pressure time series and provenance
+needed to compare tracking behavior across controllers, including timed-out
+trials; this protocol does not by itself establish an improvement.

@@ -28,15 +28,10 @@ def load_point_cloud_parameters(path):
             'num_points': count, 'augmentation': augmentation}
 
 
-def create_point_cloud(rgb, depth, calibration, params, seed=0, depth_range=None):
-    rgb = np.asarray(rgb)
-    depth = np.asarray(depth)
-    h, w = depth.shape
-    if rgb.shape != (h, w, 3) or rgb.dtype != np.uint8:
-        raise ValueError('RGB must be uint8 [H,W,3] and match depth')
+def prepare_point_cloud(calibration):
+    """Validate static calibration once per camera rather than once per frame."""
     if (calibration.get('camera_axes') != 'mujoco' or calibration.get('pixel_origin') != 'top_left'
-            or calibration.get('depth_type') != 'camera_z_meters'
-            or calibration.get('width') != w or calibration.get('height') != h):
+            or calibration.get('depth_type') != 'camera_z_meters'):
         raise ValueError('missing or incompatible camera calibration')
     fx, fy, cx, cy = (float(calibration[k]) for k in ('fx', 'fy', 'cx', 'cy'))
     transform = np.asarray(calibration['camera_to_base'], dtype=np.float64)
@@ -49,13 +44,30 @@ def create_point_cloud(rgb, depth, calibration, params, seed=0, depth_range=None
     near, far = float(calibration['near']), float(calibration['far'])
     if not (np.isfinite([near, far]).all() and 0 < near < far):
         raise ValueError('invalid camera clipping planes')
+    width, height = calibration.get('width'), calibration.get('height')
+    if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        raise ValueError('invalid camera dimensions')
+    x_offsets = np.arange(width, dtype=np.float64) - cx
+    y_offsets = np.arange(height, dtype=np.float64) - cy
+    return fx, fy, transform, near, far, x_offsets, y_offsets
+
+
+def create_point_cloud(rgb, depth, calibration, params, seed=0, depth_range=None, prepared=None):
+    rgb = np.asarray(rgb)
+    depth = np.asarray(depth)
+    h, w = depth.shape
+    if rgb.shape != (h, w, 3) or rgb.dtype != np.uint8:
+        raise ValueError('RGB must be uint8 [H,W,3] and match depth')
+    if calibration.get('width') != w or calibration.get('height') != h:
+        raise ValueError('missing or incompatible camera calibration')
+    fx, fy, transform, near, far, x_offsets, y_offsets = prepared if prepared is not None else prepare_point_cloud(calibration)
     valid = np.isfinite(depth) & (depth > near) & (depth < far)
     if depth_range is not None:
         zmin, zmax = depth_range
         valid &= (depth > zmin + 1e-6) & (depth < zmax - 1e-6)
     v, u = np.nonzero(valid)
     d = depth[v, u].astype(np.float64)
-    camera = np.stack(((u-cx)*d/fx, -(v-cy)*d/fy, -d), axis=1)
+    camera = np.stack((x_offsets[u]*d/fx, -y_offsets[v]*d/fy, -d), axis=1)
     xyz = camera @ transform[:3, :3].T + transform[:3, 3]
     inside = np.all((xyz >= params['workspace_min']) & (xyz <= params['workspace_max']), axis=1)
     xyz, u, v = xyz[inside], u[inside], v[inside]

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <csignal>
 #include <cstdint>
+#include <cstdio>
 #include <exception>
 #include <iostream>
 #include <mutex>
@@ -18,6 +19,7 @@
 
 #include "camera_shared_memory.hpp"
 #include "redis_client.hpp"
+#include "performance_log.hpp"
 
 #ifndef PANDA_SCENE_PATH
 #error "PANDA_SCENE_PATH must be provided by CMake"
@@ -34,8 +36,8 @@ constexpr int kWindowWidth = 1200;
 constexpr int kWindowHeight = 900;
 constexpr int kSceneMaxGeometry = 2000;
 constexpr double kSimulationFrequencyHz = 1000.0;
-constexpr int kCameraWidth = 640;
-constexpr int kCameraHeight = 480;
+constexpr int kCameraWidth = 224;
+constexpr int kCameraHeight = 224;
 constexpr double kCameraRateHz = 30.0;
 constexpr double kGripperMaxApertureMeters = 0.08;
 
@@ -80,6 +82,7 @@ constexpr char kRectangle1OrientationKey[] = "objects::rectangle_1::orientation"
 constexpr char kRectangle2PositionKey[] = "objects::rectangle_2::position";
 constexpr char kRectangle2OrientationKey[] = "objects::rectangle_2::orientation";
 constexpr char kSimulationTimeKey[] = "franka::simulation_time";
+constexpr char kResetGenerationKey[] = "franka::reset_generation";
 constexpr char kSharedMemoryName[] = "panda_wrist_camera";
 
 constexpr std::array<const char*, kArmDof> kArmJointNames = {
@@ -129,6 +132,7 @@ double pressure_integral = 0.0;
 double previous_pressure_error = 0.0;
 double previous_gripper_opening = 1.0;
 std::uint64_t reset_count = 0;
+int reset_generation = 0;
 
 std::array<int, kArmDof> arm_qpos_addresses{};
 std::array<int, kArmDof> arm_dof_addresses{};
@@ -248,16 +252,22 @@ void randomize_rectangles() {
   std::uniform_real_distribution<double> x_distribution(
       kSourceTableCenterX - kTableHalfExtent + footprint_radius,
       kSourceTableCenterX + kTableHalfExtent - footprint_radius);
-  std::uniform_real_distribution<double> y_distribution(
+  std::uniform_real_distribution<double> near_y_distribution(
       kSourceTableCenterY - kTableHalfExtent + footprint_radius,
+      kSourceTableCenterY - footprint_radius);
+  std::uniform_real_distribution<double> far_y_distribution(
+      kSourceTableCenterY + footprint_radius,
       kSourceTableCenterY + kTableHalfExtent - footprint_radius);
   std::uniform_real_distribution<double> yaw_distribution(-kPi, kPi);
+  const int near_block = std::uniform_int_distribution<int>(0, 1)(generator);
 
   std::array<Vector3d, 2> positions{};
   for (int block = 0; block < static_cast<int>(positions.size()); ++block) {
     bool placed = false;
     for (int attempt = 0; attempt < kBlockPlacementAttempts; ++attempt) {
-      const Vector3d candidate(x_distribution(generator), y_distribution(generator),
+      const double y = block == near_block ? near_y_distribution(generator)
+                                           : far_y_distribution(generator);
+      const Vector3d candidate(x_distribution(generator), y,
                                kBlockCenterHeight);
       bool overlaps = false;
       for (int previous = 0; previous < block; ++previous) {
@@ -296,6 +306,7 @@ void reset_simulation() {
   zero_controls(simulation_data);
   randomize_rectangles();
   mj_forward(model, simulation_data);
+  ++reset_generation;
   reset_requested = false;
   gripper_opening_target = 1.0;
   gripper_torque = 0.0;
@@ -385,18 +396,29 @@ bool apply_controls() {
 }
 
 void simulation_loop() {
+  perf::Log log("physics", {"lock_wait", "controls_redis_and_bias", "step", "publish_redis", "cycle", "deadline_late"});
   const auto period = std::chrono::duration<double>(1.0 / kSimulationFrequencyHz);
   auto next_step = std::chrono::steady_clock::now();
   try {
     while (!shutdown_requested.load() && !interrupt_requested) {
       next_step += std::chrono::duration_cast<std::chrono::steady_clock::duration>(period);
+      const auto begin = perf::Clock::now();
+      auto locked = begin, controlled = begin, stepped = begin, published = begin;
       {
         std::lock_guard<std::mutex> lock(simulation_mutex);
-        if (apply_controls()) {
+        locked = perf::Clock::now();
+        const bool run_step = apply_controls();
+        controlled = perf::Clock::now();
+        if (run_step) {
           mj_step(model, simulation_data);
+          stepped = perf::Clock::now();
           publish_state();
+        } else {
+          stepped = controlled;
         }
+        published = perf::Clock::now();
       }
+      log.add({perf::ms(begin, locked), perf::ms(locked, controlled), perf::ms(controlled, stepped), perf::ms(stepped, published), perf::ms(begin, published), std::max(0.0, perf::ms(next_step, published))}, published > next_step);
       std::this_thread::sleep_until(next_step);
     }
   } catch (const std::exception& error) {
@@ -465,22 +487,49 @@ void initialize_viewer() {
 }
 
 void render_loop(GLFWwindow* window) {
+  perf::Log log("viewer", {"lock_wait", "copy", "scene", "render", "overlay", "swap", "events", "frame"});
+  auto fps_start = std::chrono::steady_clock::now();
+  int frame_count = 0;
+  double fps = 0.0;
   while (!glfwWindowShouldClose(window) && !shutdown_requested.load() &&
          !interrupt_requested) {
+    const auto begin = perf::Clock::now();
+    auto locked = begin, copied = begin, scene_done = begin, rendered = begin, overlay_done = begin, swapped = begin;
     {
       std::lock_guard<std::mutex> lock(simulation_mutex);
+      locked = perf::Clock::now();
       mj_copyData(viewer_data, model, simulation_data);
+      copied = perf::Clock::now();
     }
     mjrRect viewport = {0, 0, 0, 0};
     glfwGetFramebufferSize(window, &viewport.width, &viewport.height);
     if (viewport.width > 0 && viewport.height > 0) {
       mjv_updateScene(model, viewer_data, &viewer_options, nullptr,
                       &viewer_camera, mjCAT_ALL, &viewer_scene);
+      scene_done = perf::Clock::now();
       mjr_setBuffer(mjFB_WINDOW, &viewer_context);
       mjr_render(viewport, &viewer_scene, &viewer_context);
+      rendered = perf::Clock::now();
+      char fps_text[64];
+      std::snprintf(fps_text, sizeof(fps_text), "%.1f", fps);
+      mjr_overlay(mjFONT_NORMAL, mjGRID_TOPLEFT, viewport, "FPS", fps_text,
+                  &viewer_context);
+      overlay_done = perf::Clock::now();
       glfwSwapBuffers(window);
+      swapped = perf::Clock::now();
+      ++frame_count;
+      const auto now = std::chrono::steady_clock::now();
+      const double elapsed = std::chrono::duration<double>(now - fps_start).count();
+      if (elapsed >= 0.5) {
+        fps = frame_count / elapsed;
+        frame_count = 0;
+        fps_start = now;
+      }
     }
     glfwPollEvents();
+    const auto end = perf::Clock::now();
+    if (viewport.width > 0 && viewport.height > 0)
+      log.add({perf::ms(begin, locked), perf::ms(locked, copied), perf::ms(copied, scene_done), perf::ms(scene_done, rendered), perf::ms(rendered, overlay_done), perf::ms(overlay_done, swapped), perf::ms(swapped, end), perf::ms(begin, end)});
   }
 }
 
@@ -501,7 +550,24 @@ void delete_mujoco_objects() {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  bool camera_enabled = true;
+  for (int i = 1; i < argc; ++i) {
+    const std::string argument = argv[i];
+    if (argument == "--camera") {
+      camera_enabled = true;
+    } else if (argument == "--no-camera") {
+      camera_enabled = false;
+    } else if (argument == "--help" || argument == "-h") {
+      std::cout << "Usage: panda_simulation [--camera | --no-camera]\n"
+                   "  --camera     Enable the recording camera (default).\n"
+                   "  --no-camera  Disable the recording camera for FPS comparisons.\n";
+      return 0;
+    } else {
+      std::cerr << "Unknown argument: " << argument << " (see --help)\n";
+      return 1;
+    }
+  }
   GLFWwindow* viewer_window = nullptr;
   GLFWwindow* camera_window = nullptr;
   bool glfw_initialized = false;
@@ -561,6 +627,7 @@ int main() {
                                 "state");
     redis_client.addToSendGroup(kSimulationTimeKey, simulation_time_seconds,
                                 "state");
+    redis_client.addToSendGroup(kResetGenerationKey, reset_generation, "state");
     reset_simulation();
 
     if (!glfwInit()) {
@@ -581,22 +648,27 @@ int main() {
     glfwSetCursorPosCallback(viewer_window, mouse_move);
     glfwSetScrollCallback(viewer_window, scroll);
 
-    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-    camera_window = glfwCreateWindow(1, 1, "camera", nullptr, viewer_window);
-    glfwDefaultWindowHints();
-    if (!camera_window) {
-      throw std::runtime_error("Could not create camera context.");
+    if (camera_enabled) {
+      glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+      camera_window = glfwCreateWindow(1, 1, "camera", nullptr, viewer_window);
+      glfwDefaultWindowHints();
+      if (!camera_window) {
+        throw std::runtime_error("Could not create camera context.");
+      }
     }
 
     simulation_thread = std::thread(simulation_loop);
-    camera_thread = std::thread(
-        mujocosai::camera_capture_thread_main, camera_window, model,
-        simulation_data, &simulation_mutex, &shutdown_requested,
-        mujocosai::CameraCaptureConfig{require_id(mjOBJ_CAMERA, "top_down_camera"),
-                                       kCameraWidth, kCameraHeight, kCameraRateHz,
-                                       kSharedMemoryName});
+    if (camera_enabled) {
+      camera_thread = std::thread(
+          mujocosai::camera_capture_thread_main, camera_window, model,
+          simulation_data, &simulation_mutex, &shutdown_requested,
+          mujocosai::CameraCaptureConfig{require_id(mjOBJ_CAMERA, "top_down_camera"),
+                                         kCameraWidth, kCameraHeight, kCameraRateHz,
+                                         kSharedMemoryName});
+    }
 
     std::cout << "Panda simulation running. Redis prefix: sim::franka::.\n";
+    std::cout << "Recording camera: " << (camera_enabled ? "enabled" : "disabled") << ".\n";
     std::cout << "Viewer: left drag rotate, right drag pan, scroll zoom, "
                  "Backspace resets, Escape exits.\n";
     render_loop(viewer_window);

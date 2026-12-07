@@ -34,6 +34,9 @@ class RedisClient {
   void setDouble(const std::string& key, double value);
   void setInt(const std::string& key, int value);
   void setBool(const std::string& key, bool value);
+  bool acquireLease(const std::string& key, const std::string& token, int ttl_ms);
+  bool renewLease(const std::string& key, const std::string& token, int ttl_ms);
+  void releaseLease(const std::string& key, const std::string& token);
 
   template <typename Derived>
   void setEigen(const std::string& key,

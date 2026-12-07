@@ -7,7 +7,7 @@ the anchor; action windows begin at the immediately following timeline tick.
 from __future__ import annotations
 
 import json
-from collections import OrderedDict
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -16,12 +16,12 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 import yaml
-try:
-    from .create_point_cloud import augment_point_cloud, create_point_cloud, load_point_cloud_parameters
-    from .video_io import decode_depth, read_video
-except ImportError:
-    from create_point_cloud import augment_point_cloud, create_point_cloud, load_point_cloud_parameters
-    from video_io import decode_depth, read_video
+if __package__:
+    from .create_point_cloud import augment_point_cloud, create_point_cloud, load_point_cloud_parameters, prepare_point_cloud
+    from .frame_reader import FrameReader
+else:
+    from create_point_cloud import augment_point_cloud, create_point_cloud, load_point_cloud_parameters, prepare_point_cloud
+    from frame_reader import FrameReader
 
 
 VALID_MODALITY_TYPES = {"RGB", "TS", "SPATIAL", "POINT_CLOUD"}
@@ -180,56 +180,54 @@ def _load_synchronized_episode(directory: Path) -> Episode:
         with np.load(timeline_path, allow_pickle=False) as archive:
             timeline = {key: np.asarray(archive[key]) for key in archive.files}
         metadata = json.loads((directory / "metadata.json").read_text())
-        if metadata["format_version"] != 1 or metadata["inverse_depth"] is not False:
-            raise ValueError("unsupported synchronized video format")
-        if not isinstance(metadata["height"], int) or not isinstance(metadata["width"], int) or metadata["height"] < 1 or metadata["width"] < 1:
-            raise ValueError("invalid camera dimensions")
-        zrange = np.asarray(metadata["depth_range"], dtype=float)
-        if zrange.shape != (2,) or not np.isfinite(zrange).all() or zrange[0] >= zrange[1]:
-            raise ValueError("invalid depth range")
-        expected_start = 0
-        for chunk in metadata["chunks"]:
-            if chunk["start"] != expected_start or not isinstance(chunk["count"], int) or chunk["count"] < 1:
-                raise ValueError("invalid chunk boundaries")
-            for kind in ("rgb", "depth"):
-                name = chunk[kind]
-                if Path(name).name != name or not (directory / name).is_file():
-                    raise ValueError(f"missing or invalid {kind} chunk: {name}")
-            expected_start += chunk["count"]
-        if expected_start != metadata["camera_frame_count"] or expected_start < 1:
-            raise ValueError("chunk frame counts do not match metadata")
+        if metadata.get('format_version') == 3:
+            if metadata.get('timeline_fps') != 60.0:
+                raise ValueError('invalid state-only timeline rate')
+        else:
+            if metadata["format_version"] != 2 or metadata.get('gop_size') != 2 or metadata["inverse_depth"] is not False:
+                raise ValueError("unsupported synchronized video format; resynchronize the raw episode with GOP 2")
+            if not isinstance(metadata.get('camera_fps'), (int, float)) or not np.isfinite(metadata['camera_fps']) or metadata['camera_fps'] <= 0:
+                raise ValueError('invalid camera frame rate')
+            if not isinstance(metadata["height"], int) or not isinstance(metadata["width"], int) or metadata["height"] < 1 or metadata["width"] < 1:
+                raise ValueError("invalid camera dimensions")
+            zrange = np.asarray(metadata["depth_range"], dtype=float)
+            if zrange.shape != (2,) or not np.isfinite(zrange).all() or zrange[0] >= zrange[1]:
+                raise ValueError("invalid depth range")
+            expected_start = 0
+            for chunk in metadata["chunks"]:
+                if chunk["start"] != expected_start or not isinstance(chunk["count"], int) or chunk["count"] < 1:
+                    raise ValueError("invalid chunk boundaries")
+                for kind in ("rgb", "depth"):
+                    name = chunk[kind]
+                    if Path(name).name != name or not (directory / name).is_file():
+                        raise ValueError(f"missing or invalid {kind} chunk: {name}")
+                expected_start += chunk["count"]
+            if expected_start != metadata["camera_frame_count"] or expected_start < 1:
+                raise ValueError("chunk frame counts do not match metadata")
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise DatasetConfigurationError(f"cannot load synchronized episode {directory}: {error}") from error
 
-    required_timeline = {"simulation_timestamps", "camera_frame_indices", "camera_simulation_timestamps"}
+    required_timeline = {"simulation_timestamps"}
+    if metadata['format_version'] == 2:
+        required_timeline.update({"camera_frame_indices", "camera_simulation_timestamps"})
     missing = required_timeline.difference(timeline)
     if missing:
         raise DatasetConfigurationError(f"{directory}/timeline.npz is missing {sorted(missing)}")
     timestamps = np.asarray(timeline["simulation_timestamps"], dtype=np.float64)
-    frame_indices = np.asarray(timeline["camera_frame_indices"], dtype=np.int64)
-    if timestamps.ndim != 1 or timestamps.size == 0 or np.any(np.diff(timestamps) <= 0.0):
+    if timestamps.ndim != 1 or timestamps.size == 0 or not np.isfinite(timestamps).all() or np.any(np.diff(timestamps) <= 0.0):
         raise DatasetConfigurationError(f"{directory} has invalid timeline timestamps")
-    if frame_indices.shape != timestamps.shape or np.any(frame_indices < 0) or np.any(frame_indices >= metadata["camera_frame_count"]):
-        raise DatasetConfigurationError(f"{directory} has invalid camera frame indices")
-    if np.asarray(timeline["camera_simulation_timestamps"]).shape != (metadata["camera_frame_count"],):
-        raise DatasetConfigurationError(f"{directory} has invalid camera timestamps")
+    if metadata['format_version'] == 2:
+        frame_indices = np.asarray(timeline["camera_frame_indices"], dtype=np.int64)
+        if frame_indices.shape != timestamps.shape or np.any(frame_indices < 0) or np.any(frame_indices >= metadata["camera_frame_count"]):
+            raise DatasetConfigurationError(f"{directory} has invalid camera frame indices")
+        if np.asarray(timeline["camera_simulation_timestamps"]).shape != (metadata["camera_frame_count"],):
+            raise DatasetConfigurationError(f"{directory} has invalid camera timestamps")
     for name, values in timeline.items():
         if name in required_timeline:
             continue
         if np.asarray(values).shape[0] != timestamps.size:
             raise DatasetConfigurationError(f"{directory} modality {name} is not timeline-aligned")
     return Episode(directory.name, directory, timeline, metadata)
-
-
-def _read_chunk(episode: Episode, chunk: dict[str, Any], kind: str) -> np.ndarray:
-    path = episode.directory / chunk[kind]
-    try:
-        frames = np.asarray(list(read_video(path)), dtype=np.uint8)
-    except Exception as error:
-        raise DatasetConfigurationError(f"cannot decode {path}: {error}") from error
-    if frames.shape != (chunk["count"], episode.metadata["height"], episode.metadata["width"], 3):
-        raise DatasetConfigurationError(f"invalid frame count or dimensions in {path}")
-    return frames if kind == "rgb" else decode_depth(frames, tuple(episode.metadata["depth_range"]))
 
 
 def _modality_specs(config: LoaderConfig) -> dict[str, ModalitySpec]:
@@ -356,12 +354,14 @@ class MinMaxNormalizer:
 class SynchronizedEpisodeDataset(Dataset[dict[str, Any]]):
     """Dataset yielding normalized observation/action windows from synchronized episodes."""
 
-    def __init__(self, config_path: str | Path, split: str = "train", rgb_cache_size: int = 2,
+    def __init__(self, config_path: str | Path, split: str = "train",
                  point_cloud_parameters: str | Path | None = None,
-                 augment_point_clouds: bool = True) -> None:
+                 augment_point_clouds: bool = True, rgb_cache_bytes: int = 128 * 1024**2,
+                 depth_cache_bytes: int = 128 * 1024**2) -> None:
         self.config = load_config(config_path)
         self.point_cloud_parameters = None
         self.camera_calibrations = {}
+        self._point_cloud_projection = {}
         for name, spec in self.config.observations.items():
             if (name == 'point_cloud') != (spec.modality_type == 'POINT_CLOUD'):
                 raise DatasetConfigurationError('point-cloud observations must use key point_cloud and type POINT_CLOUD')
@@ -373,13 +373,11 @@ class SynchronizedEpisodeDataset(Dataset[dict[str, Any]]):
         self.episode_splits = discover_episode_splits(self.config)
         if split not in self.episode_splits:
             raise DatasetConfigurationError(f"unknown split {split!r}")
-        if rgb_cache_size < 1:
-            raise DatasetConfigurationError("rgb_cache_size must be at least one")
         self.split = split
         self.augment_point_clouds = split == 'train' and augment_point_clouds
         self._specifications = _modality_specs(self.config)
-        self._rgb_cache_size = rgb_cache_size
-        self._rgb_cache: OrderedDict[tuple[Path, int, str], np.ndarray] = OrderedDict()
+        self.frame_reader = FrameReader(rgb_cache_bytes, depth_cache_bytes)
+        self._batch_frames = None
         self.episodes = self._load_split(split)
         train_episodes = self.episodes if split == "train" else self._load_split("train")
         if self.point_cloud_parameters is not None:
@@ -392,6 +390,10 @@ class SynchronizedEpisodeDataset(Dataset[dict[str, Any]]):
                 if calibration.get('camera_name') != 'top_down_camera':
                     raise DatasetConfigurationError(f'{episode.name}: expected fixed top_down_camera calibration')
                 self.camera_calibrations[episode.name] = calibration
+                try:
+                    self._point_cloud_projection[episode.name] = prepare_point_cloud(calibration)
+                except (ValueError, KeyError) as error:
+                    raise DatasetConfigurationError(f'{episode.name}: {error}') from error
         expected_training_episode_names = tuple(episode.name for episode in train_episodes)
         if self.config.normalization_path.is_file():
             with np.load(self.config.normalization_path, allow_pickle=False) as archive:
@@ -419,6 +421,8 @@ class SynchronizedEpisodeDataset(Dataset[dict[str, Any]]):
         episodes: list[Episode] = []
         for episode_name in self.episode_splits[split]:
             episode = _load_synchronized_episode(self.config.root / episode_name)
+            if episode.metadata["format_version"] == 3 and any(spec.modality_type in ("RGB", "DEPTH", "POINT_CLOUD") for spec in self.config.observations.values()):
+                raise DatasetConfigurationError(f"episode {episode.name} has no camera data")
             _validate_episode_modalities(episode, self._specifications)
             episodes.append(episode)
         return episodes
@@ -445,37 +449,56 @@ class SynchronizedEpisodeDataset(Dataset[dict[str, Any]]):
     def __len__(self) -> int:
         return len(self._anchors)
 
-    def _decode_chunk(self, episode: Episode, chunk_index: int, kind: str) -> np.ndarray:
-        key = (episode.directory, chunk_index, kind)
-        cached = self._rgb_cache.pop(key, None)
-        if cached is not None:
-            self._rgb_cache[key] = cached
-            return cached
-        frames = _read_chunk(episode, episode.metadata["chunks"][chunk_index], kind)
-        self._rgb_cache[key] = frames
-        while len(self._rgb_cache) > self._rgb_cache_size:
-            self._rgb_cache.popitem(last=False)
-        return frames
-
     def _camera_frames(self, episode: Episode, indices: np.ndarray, kind: str) -> np.ndarray:
-        chunks = episode.metadata["chunks"]
-        starts = np.asarray([chunk["start"] for chunk in chunks])
-        result = []
-        for frame_index in indices:
-            chunk_index = int(np.searchsorted(starts, frame_index, side="right") - 1)
-            result.append(self._decode_chunk(episode, chunk_index, kind)[int(frame_index) - starts[chunk_index]])
-        return np.stack(result)
+        try:
+            if self._batch_frames is not None:
+                return np.stack([self._batch_frames[(episode.directory, kind, int(index))] for index in indices])
+            return self.frame_reader.frames(episode, indices, kind)
+        except ValueError as exc:
+            raise DatasetConfigurationError(str(exc)) from exc
+
+    def prefetch_batch(self, indices):
+        """Group requested video frames by episode and stream before sampling."""
+        requested = {}
+        for index in indices:
+            episode_index, anchor = self._anchors[index]
+            episode = self.episodes[episode_index]
+            for spec in self.config.observations.values():
+                if spec.modality_type not in ('RGB', 'POINT_CLOUD'):
+                    continue
+                obs_indices = self._observation_indices(anchor, spec, episode.length)
+                frames = episode.timeline['camera_frame_indices'][obs_indices]
+                for kind in (('rgb', 'depth') if spec.modality_type == 'POINT_CLOUD' else ('rgb',)):
+                    requested.setdefault((episode_index, kind), set()).update(map(int, frames))
+        batch = {}
+        for (episode_index, kind), indices_for_stream in requested.items():
+            episode = self.episodes[episode_index]
+            ordered = sorted(indices_for_stream)
+            values = self.frame_reader.frames(episode, ordered, kind)
+            for index, value in zip(ordered, values):
+                batch[(episode.directory, kind, index)] = value
+        self._batch_frames = batch
+
+    def __getitems__(self, indices):
+        try:
+            self.prefetch_batch(indices)
+            return [self[index] for index in indices]
+        finally:
+            self._batch_frames = None
 
     def _values_at(self, episode: Episode, specification: ModalitySpec, indices: np.ndarray) -> np.ndarray:
         if specification.modality_type == 'POINT_CLOUD':
             frame_indices = episode.timeline['camera_frame_indices'][indices]
-            rgb = self._camera_frames(episode, frame_indices, 'rgb')
-            depth = self._camera_frames(episode, frame_indices, 'depth')
             try:
+                rgb = self._camera_frames(episode, frame_indices, 'rgb')
+                depth = self._camera_frames(episode, frame_indices, 'depth')
+                started = time.perf_counter()
                 clouds = np.stack([create_point_cloud(color, distance, self.camera_calibrations[episode.name],
-                                                  self.point_cloud_parameters, seed=int(frame_index),
-                                                  depth_range=episode.metadata['depth_range'])
+                                                      self.point_cloud_parameters, seed=int(frame_index),
+                                                      depth_range=episode.metadata['depth_range'],
+                                                      prepared=self._point_cloud_projection[episode.name])
                                    for color, distance, frame_index in zip(rgb, depth, frame_indices)])
+                self.frame_reader.metrics['point_cloud_seconds'] += time.perf_counter() - started
                 return augment_point_cloud(clouds, self.point_cloud_parameters) if self.augment_point_clouds else clouds
             except (ValueError, KeyError) as error:
                 raise DatasetConfigurationError(f'{episode.name}: {error}') from error

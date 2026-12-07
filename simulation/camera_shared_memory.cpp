@@ -1,4 +1,5 @@
 #include "camera_shared_memory.hpp"
+#include "performance_log.hpp"
 
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -233,24 +234,40 @@ void camera_capture_thread_main(GLFWwindow* window, const mjModel* model,
     std::vector<float> depth(
         static_cast<std::size_t>(config.width) * config.height);
     const mjrRect viewport = {0, 0, config.width, config.height};
-    const auto period = std::chrono::duration<double>(1.0 / config.rate_hz);
+    const auto period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+        std::chrono::duration<double>(1.0 / config.rate_hz));
     auto next_frame = std::chrono::steady_clock::now();
+    perf::Log log("camera", {"lock_wait", "copy", "scene", "render", "read_pixels", "convert_publish", "cycle", "deadline_late"});
 
     while (!shutdown_requested->load()) {
+      const auto begin = perf::Clock::now();
+      auto locked = begin, copied = begin;
       {
         std::lock_guard<std::mutex> lock(*simulation_mutex);
+        locked = perf::Clock::now();
         mj_copyData(camera_data, model, simulation_data);
+        copied = perf::Clock::now();
       }
       mjv_updateScene(model, camera_data, &options, nullptr, &camera,
                       mjCAT_ALL, &scene);
+      const auto scene_done = perf::Clock::now();
       mjr_setBuffer(mjFB_OFFSCREEN, &context);
       mjr_render(viewport, &scene, &context);
+      const auto rendered = perf::Clock::now();
       mjr_readPixels(pixels.data(), depth.data(), viewport, &context);
+      const auto read = perf::Clock::now();
       convert_depth_to_meters(&depth, model, &context);
       publisher.publish(pixels.data(), depth.data(), system_time_ns());
+      const auto end = perf::Clock::now();
 
-      next_frame += std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-          period);
+      next_frame += period;
+      log.add({perf::ms(begin, locked), perf::ms(locked, copied), perf::ms(copied, scene_done), perf::ms(scene_done, rendered), perf::ms(rendered, read), perf::ms(read, end), perf::ms(begin, end), std::max(0.0, perf::ms(next_frame, end))}, end > next_frame);
+      // A late capture cannot recreate past simulation states. Skip missed
+      // slots instead of rendering a burst of stale, closely spaced frames.
+      const auto now = std::chrono::steady_clock::now();
+      if (next_frame <= now) {
+        next_frame += ((now - next_frame) / period + 1) * period;
+      }
       std::this_thread::sleep_until(next_frame);
     }
   } catch (const std::exception& error) {

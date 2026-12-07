@@ -109,6 +109,23 @@ void RedisClient::setBool(const std::string& key, bool value) {
   set(key, value ? "1" : "0");
 }
 
+bool RedisClient::acquireLease(const std::string& key, const std::string& token, int ttl_ms) {
+  Reply reply = command({"SET", prefixed_key(key), token, "NX", "PX", std::to_string(ttl_ms)});
+  require_reply(reply.get(), "lease acquisition");
+  return reply->type == REDIS_REPLY_STATUS;
+}
+
+bool RedisClient::renewLease(const std::string& key, const std::string& token, int ttl_ms) {
+  Reply reply = command({"EVAL", "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end", "1", prefixed_key(key), token, std::to_string(ttl_ms)});
+  require_reply(reply.get(), "lease renewal");
+  return reply->type == REDIS_REPLY_INTEGER && reply->integer == 1;
+}
+
+void RedisClient::releaseLease(const std::string& key, const std::string& token) {
+  Reply reply = command({"EVAL", "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end", "1", prefixed_key(key), token});
+  require_reply(reply.get(), "lease release");
+}
+
 RedisClient::SendGroup& RedisClient::send_group(const std::string& name) {
   const auto group = std::find_if(send_groups_.begin(), send_groups_.end(),
                                   [&name](const SendGroup& item) {

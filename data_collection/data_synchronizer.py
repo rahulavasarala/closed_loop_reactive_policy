@@ -188,10 +188,67 @@ def _timeline(start_time: float, end_time: float) -> np.ndarray:
     return timeline[timeline <= end_time + 1e-9]
 
 
-def synchronize_episode(input_directory: Path, output_directory: Path, chunk_size: int = 300) -> None:
+def _prune_mask(arrays: dict[str, np.ndarray], specs: list[tuple[str, float]]) -> np.ndarray:
+    """Intersect maximal low-motion intervals, retaining their last sample."""
+    size = len(arrays["simulation_timestamps"])
+    intersection = [(0, size - 1)]
+    seen: set[str] = set()
+    for name, threshold in specs:
+        if name in seen:
+            raise SynchronizationError(f"duplicate prune key {name!r}")
+        seen.add(name)
+        if not np.isfinite(threshold) or threshold < 0:
+            raise SynchronizationError(f"invalid prune threshold for {name!r}")
+        if name not in arrays or name in ("simulation_timestamps", "camera_frame_indices", "camera_simulation_timestamps"):
+            raise SynchronizationError(f"unknown prune modality {name!r}")
+        values = np.asarray(arrays[name], dtype=np.float64)
+        if name.endswith("_pose_7d") and values.shape == (size, 7):
+            values = values[:, :3]
+        elif values.shape in ((size,), (size, 1)):
+            values = values.reshape(size, 1)
+        else:
+            raise SynchronizationError(f"prune modality {name!r} must be a scalar or 7D pose")
+        if not np.isfinite(values).all():
+            raise SynchronizationError(f"prune modality {name!r} contains non-finite values")
+        intervals = []
+        start = 0
+        while start < size:
+            end = start
+            minimum = maximum = values[start].copy()
+            while end + 1 < size:
+                low = np.minimum(minimum, values[end + 1])
+                high = np.maximum(maximum, values[end + 1])
+                if np.linalg.norm(high - low) > threshold:
+                    break
+                minimum, maximum = low, high
+                end += 1
+            intervals.append((start, end))
+            start = end + 1
+        combined = []
+        left = right = 0
+        while left < len(intersection) and right < len(intervals):
+            a, b = intersection[left]
+            c, d = intervals[right]
+            if max(a, c) <= min(b, d):
+                combined.append((max(a, c), min(b, d)))
+            if b <= d:
+                left += 1
+            if d <= b:
+                right += 1
+        intersection = combined
+    keep = np.ones(size, dtype=bool)
+    for start, end in intersection:
+        keep[start:end] = False
+    return keep
+
+
+def synchronize_episode(input_directory: Path, output_directory: Path, chunk_size: int = 300,
+                        prune_specs: list[tuple[str, float]] | None = None) -> None:
     """Synchronize one recorder episode and write the training-ready output."""
     if chunk_size < 1:
         raise SynchronizationError("chunk size must be positive")
+    if not (input_directory / RGB_FILE).exists() and not (input_directory / DEPTH_FILE).exists():
+        return _synchronize_state_episode(input_directory, output_directory, prune_specs)
     camera, low_dimensional, camera_metadata = _load_episode(input_directory)
     all_modalities: Iterable[TimedModality] = (camera, *low_dimensional.values())
     shared_start = max(modality.start_time for modality in all_modalities)
@@ -225,6 +282,30 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
         else:
             timeline_arrays[name] = _interpolate_linear(modality, timeline)
 
+    selected_camera_indices = np.arange(first_camera_index, last_camera_index + 1)
+    if prune_specs:
+        keep = _prune_mask(timeline_arrays, prune_specs)
+        retained_count = int(keep.sum())
+        if retained_count < 2:
+            raise SynchronizationError("pruning retained fewer than two timeline samples")
+        original_timestamps = timeline[keep].copy()
+        for name in low_dimensional:
+            timeline_arrays[name] = timeline_arrays[name][keep]
+        retained_frames, first_rows, remapped = np.unique(
+            timeline_arrays["camera_frame_indices"][keep], return_index=True, return_inverse=True)
+        selected_camera_indices = retained_frames + first_camera_index
+        timeline = timeline[0] + np.arange(retained_count, dtype=np.float64) / TIMELINE_FPS
+        timeline_arrays["source_simulation_timestamps"] = original_timestamps
+        timeline_arrays["simulation_timestamps"] = timeline
+        timeline_arrays["camera_frame_indices"] = remapped.astype(np.int64)
+        retained_camera_timestamps = timeline[first_rows]
+        timeline_arrays["camera_simulation_timestamps"] = retained_camera_timestamps
+        if "simulation_time" in low_dimensional:
+            timeline_arrays["simulation_time"] = timeline.astype(np.float32).reshape(
+                timeline_arrays["simulation_time"].shape)
+        removed = len(keep) - retained_count
+        print(f"Pruned {input_directory.name}: {removed}/{len(keep)} samples ({removed / TIMELINE_FPS:.2f} s)")
+
     if output_directory.exists():
         raise SynchronizationError(f"output already exists: {output_directory}")
     output_directory.parent.mkdir(parents=True, exist_ok=True)
@@ -235,6 +316,8 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
         chunks = []
         rgb_writer = depth_writer = None
         frame_count = 0
+        retained_index = 0
+        selected_camera_set = set(int(i) for i in selected_camera_indices)
         frame_shape = None
         try:
             for index, (rgb, depth) in enumerate(zip_longest(
@@ -247,9 +330,8 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
                 elif rgb.shape != frame_shape:
                     raise SynchronizationError("camera frame dimensions changed during the episode")
                 frame_count += 1
-                if index < first_camera_index or index > last_camera_index:
+                if index not in selected_camera_set:
                     continue
-                retained_index = index - first_camera_index
                 if retained_index % chunk_size == 0:
                     if rgb_writer is not None:
                         rgb_writer.close()
@@ -259,12 +341,13 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
                     chunk_index = retained_index // chunk_size
                     rgb_name, depth_name = f"rgb_{chunk_index:06d}.mp4", f"depth_{chunk_index:06d}.mp4"
                     height, width = rgb.shape[:2]
-                    rgb_writer = VideoWriter(temporary_directory / rgb_name, width, height, lossless=False)
-                    depth_writer = VideoWriter(temporary_directory / depth_name, width, height, lossless=True)
+                    rgb_writer = VideoWriter(temporary_directory / rgb_name, width, height, lossless=False, gop_size=2)
+                    depth_writer = VideoWriter(temporary_directory / depth_name, width, height, lossless=True, gop_size=2)
                     chunks.append({"rgb": rgb_name, "depth": depth_name, "start": retained_index, "count": 0})
                 rgb_writer.write(rgb)
                 depth_writer.write(depth)
                 chunks[-1]["count"] += 1
+                retained_index += 1
         finally:
             try:
                 if rgb_writer is not None:
@@ -286,7 +369,8 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
                     "camera_fps": CAMERA_FPS,
                     "camera_frame_count": int(len(retained_camera_timestamps)),
                     "timeline_sample_count": int(timeline.size),
-                    "format_version": 1,
+                    "format_version": 2,
+                    "gop_size": 2,
                     "depth_range": camera_metadata["depth_range"],
                     "inverse_depth": False,
                     "height": int(frame_shape[0]),
@@ -304,10 +388,50 @@ def synchronize_episode(input_directory: Path, output_directory: Path, chunk_siz
         raise
 
 
+def _synchronize_state_episode(input_directory: Path, output_directory: Path,
+                               prune_specs: list[tuple[str, float]] | None) -> None:
+    modalities = {path.stem: _load_modality(path) for path in sorted(input_directory.glob('*.npz'))}
+    if not modalities or 'camera_timestamps' in modalities:
+        raise SynchronizationError('invalid state-only episode')
+    timeline = _timeline(max(m.start_time for m in modalities.values()),
+                         min(m.end_time for m in modalities.values()))
+    if timeline.size < 2:
+        raise SynchronizationError('synchronized timeline contains fewer than two samples')
+    arrays = {'simulation_timestamps': timeline}
+    for name, modality in modalities.items():
+        arrays[name] = (_interpolate_pose(modality, timeline) if name.endswith('_pose_7d')
+                        else _interpolate_linear(modality, timeline))
+    if prune_specs:
+        keep = _prune_mask(arrays, prune_specs)
+        if keep.sum() < 2:
+            raise SynchronizationError('pruning retained fewer than two timeline samples')
+        arrays = {name: values[keep] for name, values in arrays.items()}
+        arrays['source_simulation_timestamps'] = arrays['simulation_timestamps'].copy()
+        arrays['simulation_timestamps'] = timeline[0] + np.arange(keep.sum()) / TIMELINE_FPS
+        if 'simulation_time' in arrays:
+            arrays['simulation_time'] = arrays['simulation_timestamps'].astype(np.float32).reshape(arrays['simulation_time'].shape)
+        removed = len(keep) - int(keep.sum())
+        print(f'Pruned {input_directory.name}: {removed}/{len(keep)} samples ({removed / TIMELINE_FPS:.2f} s)')
+    if output_directory.exists():
+        raise SynchronizationError(f'output already exists: {output_directory}')
+    output_directory.parent.mkdir(parents=True, exist_ok=True)
+    temporary = Path(tempfile.mkdtemp(prefix=f'.{output_directory.name}.', dir=output_directory.parent))
+    try:
+        np.savez_compressed(temporary / 'timeline.npz', **arrays)
+        (temporary / 'metadata.json').write_text(json.dumps({
+            'format_version': 3, 'source_episode': input_directory.name,
+            'timeline_fps': TIMELINE_FPS, 'timeline_sample_count': len(arrays['simulation_timestamps']),
+        }, indent=2) + '\n')
+        os.replace(temporary, output_directory)
+    except BaseException:
+        shutil.rmtree(temporary, ignore_errors=True)
+        raise
+
+
 def _episode_directories(input_root: Path, requested: list[str]) -> list[Path]:
     if requested:
         episodes = [input_root / name for name in requested]
-    elif (input_root / RGB_FILE).is_file():
+    elif (input_root / RGB_FILE).is_file() or (input_root / 'simulation_time.npz').is_file():
         episodes = [input_root]
     else:
         episodes = sorted(path for path in input_root.iterdir() if path.is_dir())
@@ -335,11 +459,18 @@ def parse_arguments() -> argparse.Namespace:
         help="episode directory name below --input-root (repeatable)",
     )
     parser.add_argument("--chunk-size", type=int, default=300, help="camera frames per video chunk (default: 300)")
+    parser.add_argument("--prune", nargs=2, action="append", default=[], metavar=("KEY", "THRESHOLD"),
+                        help="remove low-motion intervals; repeat for multiple scalar or 7D pose keys")
     return parser.parse_args()
 
 
 def main() -> int:
     arguments = parse_arguments()
+    try:
+        prune_specs = [(name, float(threshold)) for name, threshold in arguments.prune]
+    except ValueError:
+        print("Prune thresholds must be numbers.", file=sys.stderr)
+        return 2
     if not arguments.input_root.is_dir():
         print(f"Input root does not exist: {arguments.input_root}", file=sys.stderr)
         return 2
@@ -350,7 +481,7 @@ def main() -> int:
     failures = 0
     for episode in episodes:
         try:
-            synchronize_episode(episode, arguments.output_root / episode.name, arguments.chunk_size)
+            synchronize_episode(episode, arguments.output_root / episode.name, arguments.chunk_size, prune_specs)
             print(f"Synchronized {episode.name}")
         except (SynchronizationError, OSError, ValueError) as error:
             failures += 1

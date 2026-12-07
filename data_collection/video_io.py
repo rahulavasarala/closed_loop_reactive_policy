@@ -23,11 +23,16 @@ def decode_depth(rgb: np.ndarray, zrange: tuple[float, float] = DEPTH_RANGE) -> 
 
 
 class VideoWriter:
-    def __init__(self, path: Path, width: int, height: int, *, lossless: bool) -> None:
+    def __init__(self, path: Path, width: int, height: int, *, lossless: bool, gop_size: int | None = None) -> None:
         self.container = av.open(str(path), mode="w")
+        options = {"crf": "0" if lossless else "23", "preset": "medium"}
+        if gop_size is not None:
+            if gop_size < 1:
+                raise ValueError('gop_size must be positive')
+            options['x264-params'] = f'keyint={gop_size}:min-keyint={gop_size}:scenecut=0:open-gop=0:bframes=0'
         self.stream = self.container.add_stream(
             "libx264rgb" if lossless else "libx264", rate=CAMERA_FPS,
-            options={"crf": "0" if lossless else "23", "preset": "medium"},
+            options=options,
         )
         self.stream.width = width
         self.stream.height = height

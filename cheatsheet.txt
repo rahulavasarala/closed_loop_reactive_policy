@@ -8,8 +8,9 @@ and the cl-rdp environment activated (conda activate cl-rdp).
 2. Running the simulation and controller
    Start Redis, the simulator, and the controller in separate terminals, in order:
    redis-server
-   ./build/panda_simulation
-   ./build/panda_controller
+   ./build/simulation/panda_simulation --camera
+   ./build/simulation/panda_controller
+   For a viewer FPS comparison without RGB-D capture, use --no-camera instead.
 
 3. Running the ground truth policy
    With the simulator and controller running, use a separate terminal:

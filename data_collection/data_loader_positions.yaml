@@ -1,0 +1,37 @@
+# State-only demonstrations, synchronized separately from the vision dataset.
+synchronized_root: ../datasets/positions_sync
+normalization_path: ../datasets/positions_normalization.npz
+split_seed: 42
+train_ratio: 0.9
+obs_padding: true
+act_padding: true
+obs:
+  rectangle_1_position:
+    type: TS
+    dss: 6
+    obs_horizon: 2
+  rectangle_2_position:
+    type: TS
+    dss: 6
+    obs_horizon: 2
+  current_pose_7d:
+    type: SPATIAL
+    dss: 6
+    obs_horizon: 2
+  gripper_q:
+    type: TS
+    dss: 6
+    obs_horizon: 2
+actions:
+  desired_pose_7d:
+    type: SPATIAL
+    dss: 2
+    action_horizon: 48
+  gripper_q_des:
+    type: TS
+    dss: 2
+    action_horizon: 48
+  desired_pressure:
+    type: TS
+    dss: 2
+    action_horizon: 48

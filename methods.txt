@@ -1,0 +1,21 @@
+Can you write a description of the methods and experiments that were run in this research project with the ppo finetuning -- rdp -- expert markovian policy -- and experiment setup -- write this in a tex file and go over the whole repo -- the task was a block task with 2 plates -- and two blocks are set in random positions on each of the vertical halves of the left plate in the robot frame. The task is to get the robot to pick up the blocks and apply a certain pressure from the demonstration dataset and place the blocks on the right plate -- The robot used in sim is a franka panda fr3 -- it is equipped with the franka panda gripper and the gripper tips are equipped with two touch sensors. The task was trained without a vision encoder and just the position of the blocks -- not the orientation, so the robot would have to rely on touch data and not be hard coded to gripping at certain widths -- because the blocks are not square and are rectangular and have random 
+
+
+Model the problem as a partially observable markov decision process:
+
+The state of the robot is the current  position, orientation, gripper position, and current pressure readings at the finger tips
+
+Standardize a format for all the data -- 
+
+Then, lets talk about the architecture of CLRDP -- 
+
+Important to specify that it builds ontop of RDP -- go through the repo and breifly go over the architecture of RDP
+
+Then lets talk about the CL RDP rewards -- how they are scalable to most tasks -- 
+
+Lets talk about the PPO training architecture of CL RDP and how it creates another reactive controller that overrides the 
+previous controller
+
+Then, lets talk about the full training process of CLRDP -- which is training process fo RDP, and RL finetuning with PPO -- 
+
+And that is mostly all the topics for the results section -- -

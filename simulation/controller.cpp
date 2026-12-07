@@ -8,14 +8,18 @@
 #include <atomic>
 #include <chrono>
 #include <csignal>
+#include <cstdlib>
 #include <exception>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
+#include <unistd.h>
 
 #include "redis_client.hpp"
+#include "performance_log.hpp"
 
 #ifndef PANDA_SCENE_PATH
 #error "PANDA_SCENE_PATH must be provided by CMake"
@@ -55,6 +59,30 @@ constexpr char kDesiredCartesianOrientationKey[] =
 constexpr char kDesiredPoseKey[] = "franka::desired_pose_7d";
 constexpr char kCurrentPoseKey[] = "franka::current_pose_7d";
 constexpr char kCommandedTorquesKey[] = "franka::commanded_torques";
+constexpr char kResetGenerationKey[] = "franka::reset_generation";
+constexpr char kSimulationTimeKey[] = "franka::simulation_time";
+constexpr char kControllerLeaseKey[] = "franka::controller_lease";
+constexpr int kControllerLeaseMs = 5000;
+
+class ControllerLease {
+ public:
+  explicit ControllerLease(mujocosai::RedisClient& redis) : redis_(redis), token_(
+      std::to_string(getpid()) + ":" + std::to_string(
+          std::chrono::steady_clock::now().time_since_epoch().count())) {
+    if (!redis_.acquireLease(kControllerLeaseKey, token_, kControllerLeaseMs))
+      throw std::runtime_error("Another Panda controller is already running (Redis lease held).");
+  }
+  ~ControllerLease() {
+    try { redis_.releaseLease(kControllerLeaseKey, token_); } catch (...) {}
+  }
+  void renew() {
+    if (!redis_.renewLease(kControllerLeaseKey, token_, kControllerLeaseMs))
+      throw std::runtime_error("Panda controller lost its Redis lease; stopping commands.");
+  }
+ private:
+  mujocosai::RedisClient& redis_;
+  std::string token_;
+};
 
 constexpr std::array<const char*, kArmDof> kArmJointNames = {
     "joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"};
@@ -231,13 +259,13 @@ Vector7 calculate_torques(const mjModel* model, const mjData* data,
                           const Vector3& desired_position,
                           const Vector4& desired_orientation,
                           const Matrix67& jacobian,
-                          const Vector6& spatial_velocity) {
+                          const Vector6& spatial_velocity,
+                          double nullspace_kp = 10.0,
+                          double nullspace_kd = 6.32) {
   constexpr double kPositionKp = 100.0;
   constexpr double kPositionKd = 20.0;
   constexpr double kOrientationKp = 256.0;
   constexpr double kOrientationKd = 32.0;
-  constexpr double kNullspaceKp = 10.0;
-  constexpr double kNullspaceKd = 6.32;
 
   const Matrix7 mass_matrix = calculate_arm_mass_matrix(model, data, ids);
   Eigen::LDLT<Matrix7> mass_solver(mass_matrix +
@@ -271,7 +299,7 @@ Vector7 calculate_torques(const mjModel* model, const mjData* data,
   const Matrix7 nullspace_projector =
       Matrix7::Identity() - dynamically_consistent_inverse * jacobian;
   const Vector7 nullspace_torque =
-      kNullspaceKp * (nullspace_target - q) - kNullspaceKd * dq;
+      nullspace_kp * (nullspace_target - q) - nullspace_kd * dq;
   return task_torque + nullspace_projector.transpose() * nullspace_torque;
 }
 
@@ -303,9 +331,14 @@ void limit_residual_torques(const mjModel* model, const RobotIds& ids,
   }
 }
 
-bool wait_for_initial_state(mujocosai::RedisClient* redis, Vector7* q,
-                            Vector7* dq) {
+bool wait_for_initial_state(mujocosai::RedisClient* redis, ControllerLease* lease,
+                            Vector7* q, Vector7* dq) {
+  auto next_renewal = std::chrono::steady_clock::now() + std::chrono::seconds(1);
   while (!shutdown_requested.load()) {
+    if (std::chrono::steady_clock::now() >= next_renewal) {
+      lease->renew();
+      next_renewal = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    }
     try {
       if (redis->exists(kQposKey) && redis->exists(kQvelKey)) {
         const Eigen::MatrixXd q_raw = redis->getEigen(kQposKey);
@@ -354,6 +387,7 @@ int main() {
 
     mujocosai::RedisClient redis(kRedisNamespace);
     redis.connect();
+    ControllerLease lease(redis);
     const Vector4 home_orientation = home_orientation_quaternion();
     const Vector7 home_pose = make_pose_7d(HOME_POS, home_orientation);
     redis.setEigen(kDesiredCartesianPositionKey, HOME_POS);
@@ -362,7 +396,7 @@ int main() {
 
     Vector7 q = Vector7::Zero();
     Vector7 dq = Vector7::Zero();
-    if (!wait_for_initial_state(&redis, &q, &dq)) {
+    if (!wait_for_initial_state(&redis, &lease, &q, &dq)) {
       throw std::runtime_error("Controller stopped before simulator state was available.");
     }
 
@@ -387,7 +421,26 @@ int main() {
     Vector7 desired_pose = make_pose_7d(desired_position,
                                          desired_gripper_orientation);
 
-    const Vector7 nullspace_target = q;
+    Vector7 nullspace_target = q;
+    int reset_generation = 0;
+    int previous_reset_generation = -1;
+    double simulation_time = 0.0;
+    const char* trace_path = std::getenv("PANDA_CONTROL_TRACE");
+    std::ofstream trace;
+    if (trace_path && *trace_path) {
+      trace.open(trace_path);
+      if (!trace) throw std::runtime_error("Could not open controller trace file.");
+      trace << "wall_time_s,simulation_time,reset_generation";
+      for (const char* prefix : {"q", "dq", "torque"})
+        for (int j = 0; j < kArmDof; ++j) trace << ',' << prefix << j + 1;
+      for (const char* prefix : {"position", "desired_position"})
+        for (const char* axis : {"x", "y", "z"}) trace << ',' << prefix << '_' << axis;
+      trace << '\n';
+      trace << std::fixed;
+      trace.precision(9);
+    }
+    const bool nullspace_disabled = std::getenv("PANDA_DISABLE_NULLSPACE") &&
+        std::string(std::getenv("PANDA_DISABLE_NULLSPACE")) == "1";
     Eigen::MatrixXd q_raw;
     Eigen::MatrixXd dq_raw;
     Eigen::MatrixXd desired_position_raw;
@@ -398,6 +451,10 @@ int main() {
     redis.addToReceiveGroup(kDesiredCartesianPositionKey, desired_position_raw,
                             "controller_inputs", false);
     redis.addToReceiveGroup(kDesiredCartesianOrientationKey, desired_orientation_raw,
+                            "controller_inputs", false);
+    redis.addToReceiveGroup(kResetGenerationKey, reset_generation,
+                            "controller_inputs", false);
+    redis.addToReceiveGroup(kSimulationTimeKey, simulation_time,
                             "controller_inputs", false);
 
     Vector7 commanded_torques = Vector7::Zero();
@@ -410,17 +467,32 @@ int main() {
     const auto period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
         std::chrono::duration<double>(1.0 / kControlFrequencyHz));
     auto next_tick = std::chrono::steady_clock::now();
+    auto next_lease_renewal = next_tick + std::chrono::seconds(1);
+    const auto renew_if_due = [&] {
+      if (std::chrono::steady_clock::now() >= next_lease_renewal) {
+        lease.renew();
+        next_lease_renewal = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+      }
+    };
+    perf::Log log("controller", {"redis_read", "compute", "redis_write", "cycle", "deadline_late"});
     std::cout << "Panda OSC controller running at 1000 Hz. Redis prefix: sim::franka::.\n";
 
     while (!shutdown_requested.load()) {
+      renew_if_due();
       next_tick += period;
+      const auto begin = perf::Clock::now();
       try {
         redis.receiveAllFromGroup("controller_inputs");
+        const auto received = perf::Clock::now();
         Vector7 received_q;
         Vector7 received_dq;
         if (copy_vector(q_raw, &received_q) && copy_vector(dq_raw, &received_dq)) {
           q = received_q;
           dq = received_dq;
+          if (reset_generation != previous_reset_generation) {
+            nullspace_target = q;
+            previous_reset_generation = reset_generation;
+          }
           Vector3 received_position;
           if (copy_vector(desired_position_raw, &received_position)) {
             desired_position = received_position;
@@ -446,15 +518,30 @@ int main() {
           commanded_torques = calculate_torques(
               model, data, ids, q, dq, nullspace_target, current_position,
               link7_orientation, desired_position, desired_link7_orientation, jacobian,
-              spatial_velocity);
+              spatial_velocity, nullspace_disabled ? 0.0 : 10.0,
+              nullspace_disabled ? 0.0 : 6.32);
           const Vector7 simulator_bias =
               calculate_simulator_bias(model, gravity_data, ids, q);
           limit_residual_torques(model, ids, simulator_bias, &commanded_torques);
+          if (trace.is_open()) {
+            trace << std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count()
+                  << ',' << simulation_time << ',' << reset_generation;
+            for (const auto* vector : {&q, &dq, &commanded_torques})
+              for (int j = 0; j < kArmDof; ++j) trace << ',' << (*vector)[j];
+            for (const auto* vector : {&current_position, &desired_position})
+              for (int j = 0; j < 3; ++j) trace << ',' << (*vector)[j];
+            trace << '\n';
+          }
         } else {
           commanded_torques.setZero();
         }
+        const auto computed = perf::Clock::now();
+        renew_if_due();
         redis.sendAllFromGroup("controller_outputs");
+        const auto sent = perf::Clock::now();
+        log.add({perf::ms(begin, received), perf::ms(received, computed), perf::ms(computed, sent), perf::ms(begin, sent), std::max(0.0, perf::ms(next_tick, sent))}, sent > next_tick);
       } catch (const std::exception& error) {
+        renew_if_due();
         std::cerr << "Controller cycle failed: " << error.what() << "\n";
         commanded_torques.setZero();
         try {
@@ -472,6 +559,7 @@ int main() {
       }
     }
 
+    lease.renew();
     commanded_torques.setZero();
     redis.sendAllFromGroup("controller_outputs");
   } catch (const std::exception& error) {

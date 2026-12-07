@@ -25,9 +25,9 @@ from typing import Any
 import numpy as np
 import redis
 
-try:
+if __package__:
     from .video_io import DEPTH_RANGE, VideoWriter, encode_depth
-except ImportError:
+else:
     from video_io import DEPTH_RANGE, VideoWriter, encode_depth
 
 
@@ -53,9 +53,13 @@ LOW_DIMENSIONAL_MODALITIES = {
     "left_fingertip_force": "sim::franka::left_fingertip_force",
     "right_fingertip_force": "sim::franka::right_fingertip_force",
     "simulation_time": "sim::franka::simulation_time",
+    "rectangle_1_position": "sim::objects::rectangle_1::position",
+    "rectangle_2_position": "sim::objects::rectangle_2::position",
 }
 SIMULATION_TIME_KEY = LOW_DIMENSIONAL_MODALITIES["simulation_time"]
 RECORDING_KEY = "data_recorder::recording"
+RECORDING_COMMAND_KEY = "data_recorder::command"
+RECORDING_ACK_KEY = "data_recorder::ack"
 RECORDING_STATUS_TTL_S = 3
 ENCODER_QUEUE_SIZE = 16
 
@@ -223,20 +227,24 @@ class RawTerminalInput:
 
     def __enter__(self) -> "RawTerminalInput":
         if not sys.stdin.isatty():
-            raise RuntimeError("data recorder requires an interactive terminal for R-key control")
+            self._file_descriptor = None
+            return self
         self._file_descriptor = sys.stdin.fileno()
         self._attributes = termios.tcgetattr(self._file_descriptor)
         tty.setcbreak(self._file_descriptor)
         return self
 
     def read_key(self) -> str | None:
+        if self._file_descriptor is None:
+            return None
         readable, _, _ = select.select([self._file_descriptor], [], [], 0)
         if not readable:
             return None
         return os.read(self._file_descriptor, 1).decode(errors="ignore")
 
     def __exit__(self, *_: object) -> None:
-        termios.tcsetattr(self._file_descriptor, termios.TCSADRAIN, self._attributes)
+        if self._file_descriptor is not None:
+            termios.tcsetattr(self._file_descriptor, termios.TCSADRAIN, self._attributes)
 
 
 class EpisodeEncoder:
@@ -287,10 +295,11 @@ class EpisodeEncoder:
 
 
 class EpisodeRecorder:
-    def __init__(self, output_root: Path, redis_client: redis.Redis, camera_name: str) -> None:
+    def __init__(self, output_root: Path, redis_client: redis.Redis, camera_name: str, record_camera: bool = True) -> None:
         self._output_root = output_root
         self._redis = redis_client
         self._camera_name = camera_name
+        self._record_camera = record_camera
         self._camera_reader: CameraSharedMemoryReader | None = None
         self._recording = False
         self._publishes_recording_status = False
@@ -336,7 +345,7 @@ class EpisodeRecorder:
         self._output_root.mkdir(parents=True, exist_ok=True)
         self._episode_path = self._output_root / episode_name
         self._temporary_path = Path(tempfile.mkdtemp(prefix=f".{episode_name}.", dir=self._output_root))
-        self._encoder = EpisodeEncoder(self._temporary_path)
+        self._encoder = EpisodeEncoder(self._temporary_path) if self._record_camera else None
         self._recording = True
         self.publish_recording_status()
         print("Recording started. Press r again to stop and save.")
@@ -369,6 +378,32 @@ class EpisodeRecorder:
         except redis.RedisError as error:
             self._warn(f"recording status publish failed: {error}")
 
+    def handle_command(self, raw: str) -> None:
+        """Execute a uniquely identified command and acknowledge after completion."""
+        try:
+            command = json.loads(raw)
+            request_id = command["id"]
+            action = command["action"]
+            if not isinstance(request_id, str) or not request_id:
+                raise ValueError("command id must be a non-empty string")
+            if action == "start":
+                self.start()
+                result = None
+            elif action == "stop":
+                result = self.stop_and_save()
+                if result is None:
+                    raise RuntimeError("recording is not active")
+                # Finalization can exceed the status TTL; refresh before the ack.
+                self.publish_recording_status()
+            else:
+                raise ValueError(f"unknown recording action: {action!r}")
+            ack = {"id": request_id, "action": action, "ok": True,
+                   "episode_path": str(result) if result is not None else None}
+        except Exception as error:
+            ack = {"id": command.get("id") if isinstance(locals().get("command"), dict) else None,
+                   "ok": False, "error": str(error)}
+        self._redis.set(RECORDING_ACK_KEY, json.dumps(ack), ex=300)
+
     def capture_low_dimensional(self) -> None:
         keys = list(LOW_DIMENSIONAL_MODALITIES.values())
         try:
@@ -382,6 +417,9 @@ class EpisodeRecorder:
         }
         if any(value is None for value in decoded.values()):
             self._warn("skipping incomplete low-dimensional Redis sample")
+            return
+        if any(decoded[name].shape != (3,) for name in ("rectangle_1_position", "rectangle_2_position")):
+            self._warn("skipping sample with invalid block positions")
             return
 
         # Touch sensors publish scalars; keep each time-series sample 1-D.
@@ -471,6 +509,14 @@ class EpisodeRecorder:
         temporary = self._temporary_path
         episode_path = self._episode_path
         try:
+            if not self._record_camera:
+                if any(len(buffer["values"]) < 2 for buffer in self._low_dimensional.values()):
+                    raise RuntimeError("episode has fewer than two complete state samples")
+                for name, buffer in self._low_dimensional.items():
+                    self._save_modality(temporary / f"{name}.npz", buffer)
+                os.replace(temporary, episode_path)
+                print(f"Saved episode to {episode_path}")
+                return episode_path
             self._encoder.finish()
             if self._encoder.error is not None:
                 raise RuntimeError(f"video encoder failed: {self._encoder.error}")
@@ -534,6 +580,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--redis-host", default="127.0.0.1")
     parser.add_argument("--redis-port", type=int, default=6379)
     parser.add_argument("--camera-shm", default="panda_wrist_camera")
+    parser.add_argument("--no-camera", action="store_true", help="record state only, without RGB-D video")
     return parser.parse_args()
 
 
@@ -544,11 +591,13 @@ def main() -> int:
         port=arguments.redis_port,
         decode_responses=True,
     )
-    recorder = EpisodeRecorder(arguments.output_root, redis_client, arguments.camera_shm)
+    recorder = EpisodeRecorder(arguments.output_root, redis_client, arguments.camera_shm, record_camera=not arguments.no_camera)
     low_dimensional_period = 1.0 / 60.0
     camera_period = 1.0 / 30.0
     next_low_dimensional = time.monotonic()
     next_camera = time.monotonic()
+    # Never replay a command left by a previous recorder process.
+    last_command = redis_client.get(RECORDING_COMMAND_KEY)
     recorder.publish_recording_status()
     next_status = time.monotonic() + 1.0
 
@@ -557,6 +606,10 @@ def main() -> int:
         with RawTerminalInput() as keyboard:
             while True:
                 recorder.check_encoder()
+                command = redis_client.get(RECORDING_COMMAND_KEY)
+                if command is not None and command != last_command:
+                    last_command = command
+                    recorder.handle_command(command)
                 key = keyboard.read_key()
                 if key is not None and key.lower() == "r":
                     if recorder.recording:
@@ -571,7 +624,7 @@ def main() -> int:
                 if now >= next_low_dimensional:
                     recorder.capture_low_dimensional()
                     next_low_dimensional = now + low_dimensional_period
-                if now >= next_camera:
+                if not arguments.no_camera and now >= next_camera:
                     recorder.capture_camera()
                     next_camera = now + camera_period
                 time.sleep(0.001)
