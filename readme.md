@@ -1,23 +1,12 @@
-The thesis of this project is a two stage RL framework for better imitating tactile data from diffusion policy
+This project is called Closed Loop Reactive Diffusion Policy
 
-It involves real world online RL depolyment, and I will limit this to 10 - 20 dpeloyments of the policy to collect
-my offline dataset -- some sort of Offline RL algorithm will be run to basically train the policy. This will most likely 
-be iql. 
+It involves making reactive diffusion policy stay in distribution for tactile signals by finetuning the reactive decoder with PPO with a gaussian force tracking reward.
 
-We will have a scanning engine which will search the expert demonstrations and create rewards for the rl agent coming
-up with micro torques to the joints ---
+The evaluation is on a block picking task, where blocks are ooblong and can spawn anywhere on a plate,
+and the robot does not know the width of the block.
 
-the setup will be a franka panda with a gripper -- and the objects will be blocks where the gripper has to exert some sort of fixed pressure on them. The aim of the policy is to learn closed loop control with a reactive diffusion policy
-backbone which will run at 30 hz when all the other data is at 10 htz ---
+The CL-RDP is compared to the RDP, and is evaluated on this task through 15 trials. 
 
-Create a simple dataset visualization tool -- to see the data --
+The pressure data and trial data is available over here:
 
-Step 1: create the simulation with the robot and the 6d pose of the objects -- 
-
-Step 2: Make the simulation take in control torques, make a parallel version of the pipeline for rl simulation later.
-
-Step 3: Make the camera stream
-
-The controller will be a light weight position controller in operational space --- 
-
-The control law will be -- Joint Space control equations --- use Dynamic consistent task inverse jacobian to run the simulator -- and then develop the control law and project back -- Khatib philosophy way of doing things
+https://drive.google.com/drive/folders/1AuFn4qHd54EfAKtBCxDzNdJL5yZ_dMmX?usp=sharing
