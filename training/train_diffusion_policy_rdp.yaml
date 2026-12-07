@@ -1,0 +1,46 @@
+loader_config: ${rdp_repo_root:}/data_collection/data_loader.yaml
+point_cloud_parameters: ${rdp_repo_root:}/data_collection/point_cloud_parameters.yaml
+seed: 42
+device: mps
+stage: both # both, tokenizer, or diffusion
+tokenizer_checkpoint: null
+resume: false
+dataloader:
+  batch_size: 512
+  num_workers: 20
+  prefetch_factor: 2
+  # Per-worker limits for decoded RGB and depth frames; 0 disables a cache.
+  rgb_cache_mb: 128
+  depth_cache_mb: 128
+tokenizer:
+  epochs: 600
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_steps: 100
+  n_embed: 16
+  latent_horizon: 8
+  decoder_input_keys: [left_fingertip_force, right_fingertip_force]
+  conv_latent_dims: 32
+  rnn_latent_dims: 32
+  kl_multiplier: 0.000001
+diffusion:
+  max_inpaint_latents: 2
+  epochs: 300
+  lr: 0.0001
+  weight_decay: 0.000001
+  warmup_steps: 500
+  inference_steps: 100
+  down_dims: [256, 512, 1024]
+  diffusion_step_embed_dim: 128
+  max_train_steps: null
+  checkpoint_every: 10
+  image_size: [240, 320]
+  pretrained: false
+  dp3:
+    feature_dim: 256
+    use_color: true
+    use_layernorm: false
+    final_norm: none
+hydra:
+  run:
+    dir: ${rdp_repo_root:}/training/outputs/${now:%Y.%m.%d}/${now:%H.%M.%S}

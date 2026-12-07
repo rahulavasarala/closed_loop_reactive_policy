@@ -1,0 +1,17 @@
+numpy==1.26.4
+torch
+torchvision
+timm
+hydra-core
+omegaconf
+einops
+diffusers==0.30.3
+huggingface-hub==0.36.0
+dill
+matplotlib
+PyYAML
+av
+tqdm
+termcolor
+pyzmq
+redis

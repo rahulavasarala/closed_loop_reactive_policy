@@ -1,0 +1,15 @@
+checkpoint: null
+server_address: tcp://127.0.0.1:5557
+device: mps
+action_hz: 30
+planner_hz: 1.25
+num_actions_to_execute: 24
+inpaint_latents: 2
+fast_decoder_hz: 30
+control_hz: 500
+state_max_age_seconds: 0.2
+camera_max_age_seconds: 0.3
+request_timeout_seconds: 2.0
+redis_host: 127.0.0.1
+redis_port: 6379
+camera_shm: panda_wrist_camera
